@@ -1,0 +1,9 @@
+Stopped identities and bounds passed for 250,952 decks, 1 to 10 pairs.
+Predicted limiting variance per pair = 0.143039359285
+pairs   variance / pairs
+    1   0.250000000000
+   25   0.148973562114
+  100   0.146060276690
+  400   0.144088559859
+ 1000   0.143571095318
+ 1450   0.143451592414

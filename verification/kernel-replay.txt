@@ -1,0 +1,106 @@
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+@[irreducible] def RedCard.fDelta : ℤ → ℕ → ℕ → ℝ :=
+fun Δ a a_1 => RedCard.fDelta._unary Δ ⟨a, a_1⟩
+def RedCard.gameValue : ℕ → ℕ → ℝ :=
+fun r b => RedCard.fDelta (↑r - ↑b) r b
+def RedCard.mills : ℝ → ℝ :=
+fun z => Real.exp (z ^ 2 / 2) * (√(Real.pi / 2) + ∫ (y : ℝ) in 0..z, Real.exp (-y ^ 2 / 2))
+def RedCard.IsContact : ℝ → Prop :=
+fun a => 0 < a ∧ a < 1 ∧ (1 - a ^ 2) * RedCard.mills a = a
+def RedCard.gain : ℕ → ℝ :=
+fun n => RedCard.game (n + 1) n - RedCard.game n n
+RedCard.card_game :
+  ∃ a,
+    RedCard.IsContact a ∧
+      (∀ (b : ℝ), RedCard.IsContact b → b = a) ∧
+        (0.70547 < a ^ 2 ∧ a ^ 2 < 0.70548) ∧
+          ∃ e,
+            0 < e ∧
+              e ≤ 1 / 100 ∧
+                ∀ (d : ℤ),
+                  ∃ K,
+                    0 < K ∧
+                      ∃ N,
+                        ∀ (n : ℕ),
+                          N ≤ n →
+                            0 ≤ ↑n + d ∧
+                              |RedCard.gameValue (↑n + d).toNat n - (1 - a ^ 2) * √Real.pi * √↑n - a ^ 2 * ↑d| ≤
+                                  K * ↑n ^ (-e) ∧
+                                |RedCard.gameValue (↑n + d).toNat n - RedCard.gameValue n n - a ^ 2 * ↑d -
+                                      (1 - a ^ 2) * √Real.pi * (↑d ^ 2 + ↑d) / (4 * √↑n)| ≤
+                                  K * ↑n ^ (-e) / √↑n
+RedCard.extra_red_card :
+  ∃ a,
+    RedCard.IsContact a ∧
+      (∀ (b : ℝ), RedCard.IsContact b → b = a) ∧
+        (0.70547 < a ^ 2 ∧ a ^ 2 < 0.70548) ∧
+          Filter.Tendsto RedCard.gain Filter.atTop (nhds (a ^ 2)) ∧
+            Filter.Tendsto (fun n => √↑n * (RedCard.gain n - a ^ 2)) Filter.atTop (nhds ((1 - a ^ 2) * √Real.pi / 2))
+'RedCard.card_game' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.extra_red_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.gain_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.gain_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.game_eq_gameValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.tube_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.fixed_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.signed_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.cents' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RedCard.drawAverage : ℕ → ℕ → ℝ → ℝ → ℝ :=
+fun r b u v => ((↑r + 1) * u + (↑b + 1) * v) / (↑r + ↑b + 2)
+def RedCard.oneDraw : ℕ → ℕ → ℝ :=
+fun r b => RedCard.drawAverage r b (1 + RedCard.game r (b + 1)) (RedCard.game (r + 1) b - 1)
+RedCard.payoffExpectation.eq_1 (x✝ : ℕ) (x✝¹ : ℝ → ℝ) : RedCard.payoffExpectation 0 x✝ x✝¹ = x✝¹ 0
+RedCard.payoffExpectation.eq_2 (x✝ : ℝ → ℝ) (r : ℕ) : RedCard.payoffExpectation r.succ 0 x✝ = x✝ (↑r + 1)
+RedCard.payoffExpectation.eq_3 (x✝ : ℝ → ℝ) (r b : ℕ) :
+  RedCard.payoffExpectation r.succ b.succ x✝ =
+    if 0 < RedCard.oneDraw r b then
+      RedCard.drawAverage r b (RedCard.payoffExpectation r (b + 1) fun u => x✝ (1 + u))
+        (RedCard.payoffExpectation (r + 1) b fun u => x✝ (u - 1))
+    else x✝ 0
+def RedCard.voepelVariance : ℕ → ℝ :=
+fun m =>
+  have μ := RedCard.payoffExpectation m m fun u => u;
+  RedCard.payoffExpectation m m fun u => (u - μ) ^ 2
+def RedCard.urnVariance : ℕ → ℝ :=
+fun m =>
+  have μ := RedCard.stopped (fun i j => ↑j - ↑i) m m;
+  RedCard.stopped (fun i j => (↑j - ↑i - μ) ^ 2) m m
+def RedCard.varianceRate : ℝ → ℝ :=
+fun a => 2 * a ^ 2 * (1 - a ^ 2) - Real.pi * (1 - a ^ 2) ^ 2
+RedCard.payoff_eq_stopped (r b : ℕ) (f : ℝ → ℝ) :
+  RedCard.payoffExpectation r b f = RedCard.stopped (fun i j => f (↑r - ↑b + (↑j - ↑i))) r b
+RedCard.voepel_formula :
+  ∃ a,
+    RedCard.IsContact a ∧
+      (∀ (b : ℝ), RedCard.IsContact b → b = a) ∧
+        (0.143038 < RedCard.varianceRate a ∧ RedCard.varianceRate a < 0.143040) ∧
+          Filter.Tendsto (fun m => RedCard.voepelVariance m / ↑m) Filter.atTop (nhds (RedCard.varianceRate a)) ∧
+            ∃ C, 0 < C ∧ ∀ (m : ℕ), 1 ≤ m → |RedCard.voepelVariance m - RedCard.varianceRate a * ↑m| ≤ C * ↑m ^ (3 / 4)
+RedCard.voepel_3_2 :
+  ∃ a,
+    RedCard.IsContact a ∧
+      (∀ (b : ℝ), RedCard.IsContact b → b = a) ∧
+        (0.143038 < RedCard.varianceRate a ∧ RedCard.varianceRate a < 0.143040) ∧
+          Filter.Tendsto (fun m => RedCard.urnVariance m / ↑m) Filter.atTop (nhds (RedCard.varianceRate a)) ∧
+            ∃ C, 0 < C ∧ ∀ (m : ℕ), 1 ≤ m → |RedCard.urnVariance m - RedCard.varianceRate a * ↑m| ≤ C * ↑m ^ (3 / 4)
+'RedCard.oneDraw_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.payoff_eq_stopped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.payoff_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.voepelVariance_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.stopped_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.stopped_centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.stopped_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.stopped_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.stopped_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.variance_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.variance_algebra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.balanced_second_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.square_mean_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.variance_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.variance_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.variance_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.voepel_3_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.voepel_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+The axiom lists match the expected three standard axioms.
+replaying SheppUrn
+Kernel replay completed.

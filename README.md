@@ -1,0 +1,62 @@
+# Winnings in Shepp’s urn
+
+**Samir Kahvedzic · 12 December 2026**
+
+[Research note (PDF)](Winnings-in-Shepps-urn.pdf) · [Single-file Lean proof](SheppUrn.lean) · [Kernel replay](verification/kernel-replay.txt) · [Attribution](ATTRIBUTION.md)
+
+A player draws from a uniformly shuffled deck. A red card pays one dollar and a black card costs one dollar. The player can stop at any point, maximizes expected profit, and stops on ties.
+
+**How variable are the winnings?** With equally many cards of each colour, the variance grows linearly with the number of pairs. **What is one extra red card worth?** Its limiting value is **70.55 cents**, rounded to the nearest hundredth of a cent. We give an error bound for the variance and a correction for the value of an extra card in a finite deck.
+
+OpenAI Codex generated the mathematical arguments, Lean formalization, checks and exposition under Samir Kahvedzic’s direction. Lean verified the formal statements. This release makes no claim of priority or independent human peer review.
+
+## Variance under optimal play
+
+Let $a$ be the unique root in $(0,1)$ of $(1-a^2)\Phi(a)=a\phi(a)$, where $\Phi$ and $\phi$ are the standard normal distribution function and density. Write $\lambda=1-a^2$ and $c=\lambda\sqrt{\pi}$.
+
+[Voepel’s Problem 3.2](https://sites.math.rutgers.edu/~rzv2/Downloadables/Shepp.pdf#page=4) asks for the asymptotic variance of the payout $X_m$ from $m$ red and $m$ black cards under the rule in equation (2.3). The [formal theorem](RedCard/Voepel.lean) proves
+
+$$
+\operatorname{Var}(X_m)=(2a^2\lambda-\pi\lambda^2)m+O(m^{3/4}).
+$$
+
+The variance divided by $m$ tends to a constant strictly between **0.143038 and 0.143040**. The error bound holds with a single existential constant for every $m\ge 1$. The numerical estimate 0.143039359285 comes from a separate calculation.
+
+1. [Voepel.lean](RedCard/Voepel.lean) encodes the payout using the two possible draws and proves equivalence to the remaining-card formulation for every test function.
+2. [Stopped.lean](RedCard/Stopped.lean) proves two exact expectation identities by finite induction.
+3. [VarianceGap.lean](RedCard/VarianceGap.lean) and [VarianceAlgebra.lean](RedCard/VarianceAlgebra.lean) control the squared payout at a stopping state.
+4. [Variance.lean](RedCard/Variance.lean) and [VarianceEstimate.lean](RedCard/VarianceEstimate.lean) prove the error bound, limit and numerical enclosure.
+
+## The value of an extra card
+
+Write $f(r,b)$ for the optimal expected profit. For some $\varepsilon>0$ and every fixed integer $d$, [card_game](RedCard.lean) gives
+
+$$
+f(n+d,n)=c\sqrt n + a^2 d + O_d(n^{-\varepsilon}),
+$$
+
+$$
+f(n+d,n)-f(n,n)
+=a^2 d + \frac{c\,d(d+1)}{4\sqrt n}
+  + O_d(n^{-1/2-\varepsilon}).
+$$
+
+For $d=1$ the first correction is $c/(2\sqrt n)$ dollars. [extra_red_card](RedCard/Main.lean) proves both limits. [Uniform.lean](RedCard/Uniform.lean) bounds the common approximation error. [FixedGradient.lean](RedCard/FixedGradient.lean) controls how much that error changes between nearby decks.
+
+The leading term already appears in [earlier work](ORIGINALITY.md), including a prior Lean proof. The [variance review](Variance-review.md) explains why continuous Brownian bridge results predict the same variance constant and what the discrete proof adds.
+
+## Reproduce the checks
+
+Use Lean **4.33.1** and [Mathlib at 0df444a](https://github.com/leanprover-community/mathlib4/tree/0df444a360eaa60ab8c11dca51a86af692955474). The project pins both versions. From the repository root with Elan, Lake and Bash installed, run
+
+```bash
+MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+lake exe cache get $(sed -n 's/^import //p' SheppUrn.lean)
+lake env bash verify.sh
+```
+
+The first run downloads several gigabytes. The script compiles the standalone proof, checks the axiom lists of 27 theorems and runs Lean’s kernel replay. The recorded [clean build](verification/clean-build.txt) and [replay](verification/kernel-replay.txt) use only `propext`, `Classical.choice` and `Quot.sound` for the audited theorems.
+
+For the modular version, run `lake build RedCard` and `lake env lean Audit.lean`. Compile the two versions separately. They declare the same public names. `python3 bundle.py` regenerates the standalone file, renaming a private helper in FixedProfile to avoid a clash.
+
+For the numerical checks, run `python3 variance_check.py` with Python 3.8 or newer. It enumerates 250,952 colour sequences through ten pairs and uses integer arithmetic for moments through 1,450 pairs. [Recorded results](verification/numerical.txt)

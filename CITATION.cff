@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Winnings in Shepp’s urn"
+type: software
+message: "Cite the version used and include the AI disclosure in ATTRIBUTION.md."
+authors:
+  - family-names: Kahvedzic
+    given-names: Samir
+version: 1.0.0
+date-released: 2026-12-12
+repository-code: "https://github.com/Zamirk/shepp-urn-lean"
+abstract: "Lean proofs of the asymptotic variance in the balanced urn and the marginal expected value of a red card. Generated with OpenAI Codex under Samir Kahvedzic’s direction."
