@@ -6,6 +6,7 @@
 
 | Source | Relevance |
 |---|---|
+| [Whelan and Bhaduri (2009), p. 24](https://www.cmegroup.com/content/dam/cmegroup/education/files/the-value-of-liquidity-and-option-timing-from-a-simple-game.pdf#page=10) | The article predicts the balanced raw moments for the same game. Its first two moments give the variance coefficient here. See [the calculation](Prior-predictions.md) for the conversion to pairs. |
 | [Richard Voepel, 2017, pp. 3–4](https://sites.math.rutgers.edu/~rzv2/Downloadables/Shepp.pdf#page=4) | Equation (2.3) specifies stopping on ties. Problem 3.2 asks for the asymptotic variance of the winnings from an initially balanced urn. Voepel's suggested upper order is sublinear. |
 | [Voepel, 2018, slide 35](https://sites.math.rutgers.edu/~zeilberg/expmath/ExpMathTalk_Voepel_2018.pdf#page=69) | The talk presents convergence of moments as an open direction. |
 | [Lai, Yao and AitSahlia, 2007, pp. 768–769](https://bear.warrington.ufl.edu/aitsahlia/LYA_AAP_07.pdf#page=17) | The authors study the stopping boundary and explain the difficulty in justifying its second-order approximation. The proof here uses a coarser bound on where optimal play stops. |

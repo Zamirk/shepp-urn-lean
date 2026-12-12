@@ -92,3 +92,73 @@ detail("variance.svg", 1, "Variance per pair ($²)",
        0.1423, 0.1515, (.143, .145, .147, .149, .151), green, "{:.6f}")
 detail("skewness.svg", 3, "Skewness of winnings from a balanced deck",
        0.008, 0.043, (.010, .020, .030, .040), "#4353a4", "{:.6f}")
+
+
+# Premium above the guaranteed gain for decks with three reds per black.
+def premiums(limit):
+    from fractions import Fraction
+    from math import comb
+    total = list(range(limit + 1))
+    for r in range(1, 3 * limit + 1):
+        for b in range(1, limit + 1):
+            total[b] = max((b-r)*comb(r+b,b), total[b]+total[b-1])
+        if r % 3 == 0:
+            b = r // 3
+            value = Fraction(total[b], comb(4*b,b))
+            bound = Fraction(b, 2*b+2)
+            assert 0 < value <= bound < Fraction(1, 2)
+            yield b, value, bound
+
+
+sample = list(premiums(128))
+assert sample[0][1] == 1/4
+with (ROOT / 'figures/majority.csv').open('w', encoding='utf-8', newline='') as f:
+    data = csv.writer(f, lineterminator='\n')
+    data.writerow(('black', 'red', 'surplus_numerator', 'surplus_denominator',
+                   'premium_dollars', 'upper_bound_dollars'))
+    for b, value, bound in sample:
+        data.writerow((b, 3*b, value.numerator, value.denominator,
+                       f'{float(value):.12f}', f'{float(bound):.12f}'))
+
+parts.clear()
+add('<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="510" viewBox="0 0 1120 510" role="img" aria-labelledby="title description">')
+add('<title id="title">Three reds for each black card</title>')
+add('<desc id="description">The exact gain over playing to the end approaches 39.62 cents. A finite bound stays below 50 cents, excluding a smooth extrapolation of 58.91 cents.</desc>')
+add('<rect width="100%" height="100%" rx="16" fill="#fafcfb"/>')
+add('<g font-family="DejaVu Sans, Arial, sans-serif">')
+label(35, 44, 'What is the option to stop worth?', 28, weight=700)
+label(35, 75, 'Extra winnings above playing to the end, with three red cards for each black card.', 18, muted)
+
+
+def xaxis(b):
+    return 92 + 710 * log(b)/log(128)
+
+
+def yaxis(cents):
+    return 400 - (float(cents)-20)*7
+
+
+for v in (20, 30, 40, 50, 60):
+    y = yaxis(v)
+    label(74, y+6, f'{v}¢', 17, muted, anchor='end')
+    line(92, y, 802, y)
+for b in (1, 2, 4, 8, 16, 32, 64, 128):
+    x = xaxis(b)
+    line(x, 400, x, 406, muted)
+    label(x, 429, str(b), 17, muted, anchor='middle')
+for i, color in [(2, '#4353a4'), (1, green)]:
+    path = ' '.join(f'{xaxis(s[0]):.2f},{yaxis(100*s[i]):.2f}' for s in sample)
+    add(f'<polyline points="{path}" stroke="{color}" stroke-width="3.2" fill="none" stroke-linejoin="round"/>')
+    for s in sample:
+        if s[0] & (s[0]-1) == 0:
+            add(f'<circle cx="{xaxis(s[0]):.2f}" cy="{yaxis(100*s[i]):.2f}" r="4.7" fill="{color}" stroke="white" stroke-width="1.3"/>')
+v = 200*(1-a*a)
+line(92, yaxis(v), 802, yaxis(v), red, 2.5, '7 5')
+for y, color, name, value in [(yaxis(v), red, 'Smooth extrapolation', f'{v:.2f}¢'),
+                             (yaxis(50), '#4353a4', 'Proved upper bound', 'Stays below 50¢'),
+                             (yaxis(39.62), green, 'Exact finite decks', 'Limit ≈ 39.62¢')]:
+    label(832, y+2, name, 18, color, 700)
+    label(832, y+26, value, 17, muted)
+label(447, 473, 'Black cards  ·  logarithmic scale', 18, ink, 700, 'middle')
+add('</g></svg>')
+(ROOT / 'figures/majority.svg').write_text('\n'.join(parts)+'\n', encoding='utf-8')

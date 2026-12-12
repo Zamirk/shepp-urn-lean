@@ -28,7 +28,7 @@ Lean places the coefficient strictly between **0.143038 and 0.143040**. With a f
 - [Error bound](../RedCard/Variance.lean) · [Numerical enclosure](../RedCard/VarianceEstimate.lean)
 - [Prior work on Brownian bridges and the discrete urn](../Variance-review.md)
 
-The continuous model predicts the same coefficient. The finite-deck proof controls the error caused by the discrete decisions.
+A [2009 study of this game](../Prior-predictions.md) already predicted this coefficient. The finite-deck proof controls the error caused by the discrete decisions.
 
 ---
 

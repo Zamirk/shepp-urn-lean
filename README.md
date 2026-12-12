@@ -20,6 +20,10 @@ Each guide has a graph, a worked example and links to the Lean proof.
 
 Two [corollaries](RedCard/Consequences.lean) sharpen the picture. With equal counts, the limiting skewness lies between **0.0369 and 0.0371**. With a fixed ratio of more reds to blacks, the variance tends to a **finite positive constant**.
 
+**How much is the option to stop worth?** With three reds per black card, the extra gain above playing to the end is always below **50 cents**. Its limit is about **39.62 cents**. The [Lean proof](RedCard/Premium.lean) checks the finite bound. A [separate calculation](Prior-predictions.md#a-separate-numerical-enclosure) gives the decimal limit.
+
+[Whelan and Bhaduri (2009), p. 24](https://www.cmegroup.com/content/dam/cmegroup/education/files/the-value-of-liquidity-and-option-timing-from-a-simple-game.pdf#page=10) already predicted the balanced moments and the variance coefficient. The [comparison](Prior-predictions.md) explains the overlap and why the same approximation cannot give the exact premium at every fixed ratio.
+
 OpenAI Codex generated the arguments, Lean proofs, checks and exposition under Samir Kahvedzic’s direction. No claim of priority or independent human peer review is made. [Prior work on the card game](ORIGINALITY.md) includes an earlier Lean proof of the leading asymptotic.
 
 ![The variance per pair and the value of one extra red card approach their respective limits as the deck grows.](figures/convergence.svg)
@@ -87,7 +91,7 @@ lake exe cache get $(sed -n 's/^import //p' SheppUrn.lean)
 lake env bash verify.sh
 ```
 
-The first run downloads several gigabytes. The script compiles the standalone proof, checks the axiom lists of 44 theorems and runs Lean’s kernel replay. The recorded [clean build](verification/clean-build.txt) and [replay](verification/kernel-replay.txt) use only `propext`, `Classical.choice` and `Quot.sound` for the audited theorems.
+The first run downloads several gigabytes. The script compiles the standalone proof, checks the axiom lists of 49 theorems and runs Lean’s kernel replay. The recorded [clean build](verification/clean-build.txt) and [replay](verification/kernel-replay.txt) use only `propext`, `Classical.choice` and `Quot.sound` for the audited theorems.
 
 For the modular version, run `lake build RedCard` and `lake env lean Audit.lean`. Compile the two versions separately. They declare the same public names. `python3 bundle.py` regenerates the standalone file, renaming a private helper in FixedProfile to avoid a clash.
 
@@ -98,6 +102,7 @@ The [GitHub Actions workflow](.github/workflows/verify.yml) runs on pushes and p
 ```bash
 python3 moments.py
 python3 forward_check.py
+python3 majority_check.py
 python3 graphs.py
 ```
 

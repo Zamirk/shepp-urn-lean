@@ -76,3 +76,8 @@ import RedCard
 #check RedCard.balanced_skewness
 #print axioms RedCard.majority_variance
 #print axioms RedCard.balanced_skewness
+#print axioms RedCard.surplus_harmonic
+#print axioms RedCard.majority_premium
+#print axioms RedCard.three_red_premium
+#print axioms RedCard.extrapolation_gap
+#print axioms RedCard.three_red_gap

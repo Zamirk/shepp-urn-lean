@@ -3,7 +3,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 order = """Base Game Normal Decay Reflection Mass Stop Recurrence Trapezoid Control
-Digits Grid Gradient FixedProfile FixedGradient Shift Barrier Gap Boundary
+Digits Premium Grid Gradient FixedProfile FixedGradient Shift Barrier Gap Boundary
 Comparison Uniform Offset Main Stopped VarianceGap VarianceAlgebra VarianceEstimate
 Variance Voepel
 Conserved MomentBase MomentDiagonal MomentGap Standard MomentLimit MomentTail Cut CutSupport CutLimit CutComparison PositiveVariance HigherMoments Consequences""".split()

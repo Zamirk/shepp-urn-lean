@@ -11,6 +11,7 @@ Elaborating RedCard.Recurrence
 Elaborating RedCard.Trapezoid
 Elaborating RedCard.Control
 Elaborating RedCard.Digits
+Elaborating RedCard.Premium
 Elaborating RedCard.Grid
 Elaborating RedCard.Gradient
 Elaborating RedCard.FixedProfile
@@ -218,4 +219,9 @@ RedCard.balanced_skewness :
   ∃ s, 369e-4 < s ∧ s < 371e-4 ∧ Filter.Tendsto (fun m => RedCard.stdPayoff 3 m m) Filter.atTop (nhds s)
 'RedCard.majority_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RedCard.balanced_skewness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.surplus_harmonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.majority_premium' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.three_red_premium' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.extrapolation_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.three_red_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 Build and axiom checks completed.

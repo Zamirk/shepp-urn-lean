@@ -1,3 +1,4 @@
+import RedCard.Premium
 import RedCard.Consequences
 import RedCard.HigherMoments
 import RedCard.Voepel

@@ -23,6 +23,12 @@ for every fixed positive integer $j$. Two cases determine the limits.
 - **Equal counts.** Scale the payout by the square root of the deck size. Two recurrences give the limiting raw moments, which determine the standardized moments.
 - **More reds.** Subtract the profit guaranteed by finishing the deck. To approximate the remaining profit, force play until a fixed number of cards remain and then play optimally. A bound on the error lets that number grow.
 
+## What changes with more red cards?
+
+[An earlier calculation](../Prior-predictions.md) predicts the balanced moments. With three reds per black, extrapolating its mean formula gives about 58.91 cents above playing to the end. The [finite bound](../RedCard/Premium.lean) keeps this gain below 50 cents at every size. A [separate rational calculation](../majority_check.py) places the limiting gain near 39.62 cents.
+
+![The option to stop is worth less than 50 cents for every deck with three reds per black.](../figures/majority.svg)
+
 ## Check the result
 
 - [Lean theorem for both cases](../RedCard/HigherMoments.lean) · [Skewness and variance corollaries](../RedCard/Consequences.lean)

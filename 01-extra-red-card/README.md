@@ -29,7 +29,7 @@ The proof compares two nearby decks. It bounds how much the approximation error 
 - [Proof outline, pages 1 and 3](../Winnings-in-Shepps-urn.pdf) · [Numerical checks](../verification/numerical.txt)
 - [Earlier work and attribution](../ORIGINALITY.md) · [Original card game question](https://math.stackexchange.com/questions/1463216/asymptotic-value-of-card-drawing-game)
 
-An earlier Lean proof covers the leading growth of the expected winnings. This project also controls the difference between nearby decks and gives its first correction.
+An earlier Lean proof covers the leading growth of the expected winnings. A [2009 approximation](../Prior-predictions.md#the-marginal-card) also suggests the correction. This project controls the error in the difference between nearby decks.
 
 ---
 

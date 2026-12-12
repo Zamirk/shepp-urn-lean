@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="510" viewBox="0 0 1120 510" role="img" aria-labelledby="title description">
+<title id="title">Three reds for each black card</title>
+<desc id="description">The exact gain over playing to the end approaches 39.62 cents. A finite bound stays below 50 cents, excluding a smooth extrapolation of 58.91 cents.</desc>
+<rect width="100%" height="100%" rx="16" fill="#fafcfb"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="35" y="44" text-anchor="start" font-size="28" fill="#132f41" font-weight="700">What is the option to stop worth?</text>
+<text x="35" y="75" text-anchor="start" font-size="18" fill="#4d6877" font-weight="400">Extra winnings above playing to the end, with three red cards for each black card.</text>
+<text x="74" y="406.0" text-anchor="end" font-size="17" fill="#4d6877" font-weight="400">20¢</text>
+<path d="M92.00 400.00 L802.00 400.00" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="74" y="336.0" text-anchor="end" font-size="17" fill="#4d6877" font-weight="400">30¢</text>
+<path d="M92.00 330.00 L802.00 330.00" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="74" y="266.0" text-anchor="end" font-size="17" fill="#4d6877" font-weight="400">40¢</text>
+<path d="M92.00 260.00 L802.00 260.00" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="74" y="196.0" text-anchor="end" font-size="17" fill="#4d6877" font-weight="400">50¢</text>
+<path d="M92.00 190.00 L802.00 190.00" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="74" y="126.0" text-anchor="end" font-size="17" fill="#4d6877" font-weight="400">60¢</text>
+<path d="M92.00 120.00 L802.00 120.00" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<path d="M92.00 400.00 L92.00 406.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="92.0" y="429" text-anchor="middle" font-size="17" fill="#4d6877" font-weight="400">1</text>
+<path d="M193.43 400.00 L193.43 406.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="193.42857142857144" y="429" text-anchor="middle" font-size="17" fill="#4d6877" font-weight="400">2</text>
+<path d="M294.86 400.00 L294.86 406.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="294.8571428571429" y="429" text-anchor="middle" font-size="17" fill="#4d6877" font-weight="400">4</text>
+<path d="M396.29 400.00 L396.29 406.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="396.2857142857143" y="429" text-anchor="middle" font-size="17" fill="#4d6877" font-weight="400">8</text>
+<path d="M497.71 400.00 L497.71 406.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="497.7142857142857" y="429" text-anchor="middle" font-size="17" fill="#4d6877" font-weight="400">16</text>
+<path d="M599.14 400.00 L599.14 406.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="599.1428571428571" y="429" text-anchor="middle" font-size="17" fill="#4d6877" font-weight="400">32</text>
+<path d="M700.57 400.00 L700.57 406.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="700.5714285714286" y="429" text-anchor="middle" font-size="17" fill="#4d6877" font-weight="400">64</text>
+<path d="M802.00 400.00 L802.00 406.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="802.0" y="429" text-anchor="middle" font-size="17" fill="#4d6877" font-weight="400">128</text>
+<polyline points="92.00,365.00 193.43,306.67 252.76,277.50 294.86,260.00 327.51,248.33 354.19,240.00 376.75,233.75 396.29,228.89 413.52,225.00 428.94,221.82 442.89,219.17 455.62,216.92 467.33,215.00 478.17,213.33 488.27,211.88 497.71,210.59 506.59,209.44 514.95,208.42 522.86,207.50 530.37,206.67 537.51,205.91 544.31,205.22 550.82,204.58 557.05,204.00 563.02,203.46 568.76,202.96 574.28,202.50 579.60,202.07 584.74,201.67 589.70,201.29 594.50,200.94 599.14,200.61 603.65,200.29 608.01,200.00 612.26,199.72 616.38,199.46 620.39,199.21 624.29,198.97 628.09,198.75 631.80,198.54 635.41,198.33 638.94,198.14 642.38,197.95 645.74,197.78 649.03,197.61 652.25,197.45 655.39,197.29 658.47,197.14 661.49,197.00 664.45,196.86 667.35,196.73 670.19,196.60 672.97,196.48 675.71,196.36 678.40,196.25 681.03,196.14 683.62,196.03 686.17,195.93 688.67,195.83 691.13,195.74 693.55,195.65 695.93,195.56 698.27,195.47 700.57,195.38 702.84,195.30 705.07,195.22 707.27,195.15 709.44,195.07 711.58,195.00 713.68,194.93 715.76,194.86 717.81,194.79 719.83,194.73 721.82,194.67 723.78,194.61 725.72,194.55 727.63,194.49 729.52,194.43 731.38,194.38 733.22,194.32 735.04,194.27 736.84,194.22 738.61,194.17 740.36,194.12 742.10,194.07 743.81,194.02 745.50,193.98 747.17,193.93 748.82,193.89 750.46,193.85 752.08,193.80 753.68,193.76 755.26,193.72 756.82,193.68 758.37,193.65 759.90,193.61 761.42,193.57 762.92,193.54 764.41,193.50 765.88,193.47 767.33,193.43 768.77,193.40 770.20,193.37 771.62,193.33 773.02,193.30 774.40,193.27 775.78,193.24 777.14,193.21 778.49,193.18 779.82,193.15 781.15,193.12 782.46,193.10 783.76,193.07 785.05,193.04 786.33,193.02 787.60,192.99 788.85,192.97 790.10,192.94 791.33,192.92 792.56,192.89 793.77,192.87 794.97,192.85 796.17,192.82 797.35,192.80 798.53,192.78 799.70,192.76 800.85,192.73 802.00,192.71" stroke="#4353a4" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle cx="92.00" cy="365.00" r="4.7" fill="#4353a4" stroke="white" stroke-width="1.3"/>
+<circle cx="193.43" cy="306.67" r="4.7" fill="#4353a4" stroke="white" stroke-width="1.3"/>
+<circle cx="294.86" cy="260.00" r="4.7" fill="#4353a4" stroke="white" stroke-width="1.3"/>
+<circle cx="396.29" cy="228.89" r="4.7" fill="#4353a4" stroke="white" stroke-width="1.3"/>
+<circle cx="497.71" cy="210.59" r="4.7" fill="#4353a4" stroke="white" stroke-width="1.3"/>
+<circle cx="599.14" cy="200.61" r="4.7" fill="#4353a4" stroke="white" stroke-width="1.3"/>
+<circle cx="700.57" cy="195.38" r="4.7" fill="#4353a4" stroke="white" stroke-width="1.3"/>
+<circle cx="802.00" cy="192.71" r="4.7" fill="#4353a4" stroke="white" stroke-width="1.3"/>
+<polyline points="92.00,365.00 193.43,340.00 252.76,323.64 294.86,313.08 327.51,305.81 354.19,300.45 376.75,296.32 396.29,293.02 413.52,290.32 428.94,288.07 442.89,286.16 455.62,284.52 467.33,283.10 478.17,281.86 488.27,280.76 497.71,279.78 506.59,278.90 514.95,278.11 522.86,277.39 530.37,276.74 537.51,276.14 544.31,275.59 550.82,275.09 557.05,274.62 563.02,274.19 568.76,273.79 574.28,273.41 579.60,273.06 584.74,272.73 589.70,272.42 594.50,272.13 599.14,271.86 603.65,271.60 608.01,271.36 612.26,271.13 616.38,270.91 620.39,270.70 624.29,270.51 628.09,270.32 631.80,270.14 635.41,269.97 638.94,269.81 642.38,269.65 645.74,269.50 649.03,269.36 652.25,269.22 655.39,269.09 658.47,268.96 661.49,268.84 664.45,268.72 667.35,268.61 670.19,268.50 672.97,268.40 675.71,268.30 678.40,268.20 681.03,268.11 683.62,268.02 686.17,267.93 688.67,267.84 691.13,267.76 693.55,267.68 695.93,267.60 698.27,267.53 700.57,267.46 702.84,267.39 705.07,267.32 707.27,267.25 709.44,267.19 711.58,267.12 713.68,267.06 715.76,267.00 717.81,266.95 719.83,266.89 721.82,266.83 723.78,266.78 725.72,266.73 727.63,266.68 729.52,266.63 731.38,266.58 733.22,266.53 735.04,266.49 736.84,266.44 738.61,266.40 740.36,266.36 742.10,266.31 743.81,266.27 745.50,266.23 747.17,266.19 748.82,266.15 750.46,266.12 752.08,266.08 753.68,266.04 755.26,266.01 756.82,265.98 758.37,265.94 759.90,265.91 761.42,265.88 762.92,265.84 764.41,265.81 765.88,265.78 767.33,265.75 768.77,265.72 770.20,265.69 771.62,265.67 773.02,265.64 774.40,265.61 775.78,265.58 777.14,265.56 778.49,265.53 779.82,265.51 781.15,265.48 782.46,265.46 783.76,265.43 785.05,265.41 786.33,265.39 787.60,265.36 788.85,265.34 790.10,265.32 791.33,265.30 792.56,265.28 793.77,265.26 794.97,265.24 796.17,265.22 797.35,265.20 798.53,265.18 799.70,265.16 800.85,265.14 802.00,265.12" stroke="#067368" stroke-width="3.2" fill="none" stroke-linejoin="round"/>
+<circle cx="92.00" cy="365.00" r="4.7" fill="#067368" stroke="white" stroke-width="1.3"/>
+<circle cx="193.43" cy="340.00" r="4.7" fill="#067368" stroke="white" stroke-width="1.3"/>
+<circle cx="294.86" cy="313.08" r="4.7" fill="#067368" stroke="white" stroke-width="1.3"/>
+<circle cx="396.29" cy="293.02" r="4.7" fill="#067368" stroke="white" stroke-width="1.3"/>
+<circle cx="497.71" cy="279.78" r="4.7" fill="#067368" stroke="white" stroke-width="1.3"/>
+<circle cx="599.14" cy="271.86" r="4.7" fill="#067368" stroke="white" stroke-width="1.3"/>
+<circle cx="700.57" cy="267.46" r="4.7" fill="#067368" stroke="white" stroke-width="1.3"/>
+<circle cx="802.00" cy="265.12" r="4.7" fill="#067368" stroke="white" stroke-width="1.3"/>
+<path d="M92.00 127.66 L802.00 127.66" fill="none" stroke="#b74734" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="832" y="129.66049338402053" text-anchor="start" font-size="18" fill="#b74734" font-weight="700">Smooth extrapolation</text>
+<text x="832" y="153.66049338402053" text-anchor="start" font-size="17" fill="#4d6877" font-weight="400">58.91¢</text>
+<text x="832" y="192.0" text-anchor="start" font-size="18" fill="#4353a4" font-weight="700">Proved upper bound</text>
+<text x="832" y="216.0" text-anchor="start" font-size="17" fill="#4d6877" font-weight="400">Stays below 50¢</text>
+<text x="832" y="264.66" text-anchor="start" font-size="18" fill="#067368" font-weight="700">Exact finite decks</text>
+<text x="832" y="288.66" text-anchor="start" font-size="17" fill="#4d6877" font-weight="400">Limit ≈ 39.62¢</text>
+<text x="447" y="473" text-anchor="middle" font-size="18" fill="#132f41" font-weight="700">Black cards  ·  logarithmic scale</text>
+</g></svg>

@@ -26,7 +26,9 @@ jobs:
         run: |
           python3 bundle.py
           git diff --exit-code -- SheppUrn.lean
-          test "$(grep -c '^#print axioms RedCard\.' Audit.lean)" -ge 44
+          test "$(grep -c '^#print axioms RedCard\.' Audit.lean)" -ge 49
+          grep -Fx '#print axioms RedCard.three_red_gap' Audit.lean
+          grep -Fx '#print axioms RedCard.extrapolation_gap' Audit.lean
           grep -Fx '#print axioms RedCard.voepel_3_1' Audit.lean
           grep -Fx '#print axioms RedCard.majority_variance' Audit.lean
           grep -Fx '#print axioms RedCard.balanced_skewness' Audit.lean
@@ -59,6 +61,7 @@ jobs:
         run: |
           python3 moments.py > "$RUNNER_TEMP/moments.txt"
           diff -u verification/moments.txt "$RUNNER_TEMP/moments.txt"
+          python3 majority_check.py
           python3 forward_check.py
           python3 graphs.py
           git diff --exit-code -- figures/
