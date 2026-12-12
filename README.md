@@ -8,13 +8,15 @@
 
 A player draws from a uniformly shuffled deck. A red card pays one dollar and a black card costs one dollar. The player can stop at any point, maximizes expected profit, and stops on ties.
 
-## Three results checked in Lean
+## Read the three results
 
-| Question | Result | Formal proof |
+Each guide has a graph, a worked example and links to the Lean proof.
+
+| Guide | What happens as the deck grows? | Lean |
 |---|---|---|
-| How does the shape of the payout change as the deck grows? | Every fixed standardized moment converges for each fixed ratio with at least as many red cards as black. | [Voepel 3.1](RedCard/HigherMoments.lean) |
-| How variable are the winnings? | With equal counts, variance grows by about **0.14303936 dollars squared per pair** in the leading term. | [Voepel 3.2](RedCard/Voepel.lean) |
-| What is one extra red card worth? | The gain tends to **70.55 cents**, rounded. The proof gives the first correction for a finite deck. | [Extra red card](RedCard/Main.lean) |
+| [01 · One extra red card](01-extra-red-card/README.md) | The extra card adds about **70.55 cents** to expected winnings. The first correction explains what changes in a finite deck. | [Value and correction](RedCard/Main.lean) |
+| [02 · Variance of the winnings](02-variance/README.md) | With equal counts, the variance divided by the number of pairs tends to about **0.14303936 dollars squared**. | [Voepel 3.2](RedCard/Voepel.lean) |
+| [03 · Higher moments](03-higher-moments/README.md) | Every fixed standardized moment converges for each fixed ratio with both colours present and at least as many red cards as black. | [Voepel 3.1](RedCard/HigherMoments.lean) |
 
 Two [corollaries](RedCard/Consequences.lean) sharpen the picture. With equal counts, the limiting skewness lies between **0.0369 and 0.0371**. With a fixed ratio of more reds to blacks, the variance tends to a **finite positive constant**.
 
@@ -23,6 +25,9 @@ OpenAI Codex generated the arguments, Lean proofs, checks and exposition under S
 ![The variance per pair and the value of one extra red card approach their respective limits as the deck grows.](figures/convergence.svg)
 
 At **1,450 pairs**, the extra red card is worth **71.20 cents**, rounded. The variance per pair is **0.143452**. Each point comes from a finite deck evaluated by exact counting. The dashed lines show the limiting values. [Download the data](figures/decks.csv)
+
+<details>
+<summary><strong>Mathematical statements and proof outlines</strong></summary>
 
 ## Standardized moments
 
@@ -69,6 +74,8 @@ $$
 For $d=1$ the first correction is $c/(2\sqrt n)$ dollars. [extra_red_card](RedCard/Main.lean) proves both limits. [Uniform.lean](RedCard/Uniform.lean) bounds the common approximation error. [FixedGradient.lean](RedCard/FixedGradient.lean) controls how much that error changes between nearby decks.
 
 The [variance review](Variance-review.md) explains why continuous Brownian bridge results predict the same variance constant and what the discrete proof adds.
+
+</details>
 
 ## Reproduce the checks
 
