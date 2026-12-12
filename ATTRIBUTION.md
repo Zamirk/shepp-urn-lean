@@ -1,6 +1,6 @@
 # Attribution and provenance
 
-Samir Kahvedzic directed this investigation and requested formal verification. OpenAI Codex generated the mathematical arguments, Lean code, numerical checks and exposition, and assisted with the literature search. Additional AI agents checked the argument and contributed to the formalization. Lean checked the statements in the repository. No independent human peer review or determination of priority is claimed.
+Samir Kahvedzic directed this investigation and requested formal verification. OpenAI Codex generated the mathematical arguments, Lean code, numerical checks and exposition, and assisted with the literature search. Additional AI agents checked the argument and contributed to the formalization. Lean checked the formal theorems. The rate estimates for standardized moments in [HigherMoments.md](HigherMoments.md) and the numerical comparisons require separate assessment. No independent human peer review or determination of priority is claimed.
 
 ## Earlier work and adapted material
 
@@ -8,4 +8,4 @@ The definitions `fDelta` and `gameValue` in [Recurrence.lean](RedCard/Recurrence
 
 The public [Lean proof by bufoproover](https://github.com/lefttosolve2/open-math-agents/blob/3f676d9bd0140b5dc320eb0c124f4ed9ae37c9cf/proofs/mse-1463216.lean) already contains the leading large-deck result for fixed imbalance. The earlier theorem was checked separately. For specific overlaps and limits of the literature search, see the [expected-value review](ORIGINALITY.md) and [variance review](Variance-review.md).
 
-The question about variance is from [Richard Voepel, Problem 3.2](https://sites.math.rutgers.edu/~rzv2/Downloadables/Shepp.pdf#page=4). The card game also appears in [Tad's question on Mathematics Stack Exchange](https://math.stackexchange.com/questions/1463216/asymptotic-value-of-card-drawing-game). This repository is an independent research project.
+The questions about standardized moments and variance come from [Richard Voepel, Problems 3.1 and 3.2](https://sites.math.rutgers.edu/~rzv2/Downloadables/Shepp.pdf#page=4). The card game also appears in [Tad's question on Mathematics Stack Exchange](https://math.stackexchange.com/questions/1463216/asymptotic-value-of-card-drawing-game). This repository is an independent research project.

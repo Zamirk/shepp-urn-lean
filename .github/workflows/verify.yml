@@ -26,7 +26,10 @@ jobs:
         run: |
           python3 bundle.py
           git diff --exit-code -- SheppUrn.lean
-          test "$(grep -c '^#print axioms RedCard\.' Audit.lean)" -ge 27
+          test "$(grep -c '^#print axioms RedCard\.' Audit.lean)" -ge 44
+          grep -Fx '#print axioms RedCard.voepel_3_1' Audit.lean
+          grep -Fx '#print axioms RedCard.majority_variance' Audit.lean
+          grep -Fx '#print axioms RedCard.balanced_skewness' Audit.lean
           grep -Fx '#print axioms RedCard.voepel_formula' Audit.lean
           grep -Fx '#print axioms RedCard.card_game' Audit.lean
           grep -Fx '#print axioms RedCard.extra_red_card' Audit.lean

@@ -101,6 +101,79 @@ RedCard.voepel_3_2 :
 'RedCard.variance_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RedCard.voepel_3_2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RedCard.voepel_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+def RedCard.stdPayoff : ℕ → ℕ → ℕ → ℝ :=
+fun j r b =>
+  have μ := RedCard.payoffExpectation r b fun v => v;
+  have variance := RedCard.payoffExpectation r b fun u => (u - μ) ^ 2;
+  RedCard.payoffExpectation r b fun u => ((u - μ) / √variance) ^ j
+def RedCard.standardize : (ℕ → ℝ) → ℕ → ℝ :=
+fun u j => (∑ i ∈ Finset.range (j + 1), u i * (-u 1) ^ (j - i) * ↑(j.choose i)) / √(u 2 - u 1 ^ 2) ^ j
+def RedCard.limitingRaw : ℝ → ℕ → ℝ :=
+fun a x =>
+  match x with
+  | 0 => 1
+  | j.succ => (a ^ 2) ^ j * (1 - a ^ 2) * RedCard.initialCoef j / RedCard.contactCoef a j
+def RedCard.initialCoef : ℕ → ℝ :=
+fun x => Nat.brecOn x RedCard.initialCoef._f
+def RedCard.contactCoef : ℝ → ℕ → ℝ :=
+fun a x => Nat.brecOn x (RedCard.contactCoef._f a)
+def RedCard.prefixMoment : ℕ → ℕ → ℕ → ℕ → ℝ :=
+fun k₁ k₂ j k => RedCard.independentCut (RedCard.atOrder j) k k₂ k₁
+def RedCard.independentCut : (ℕ → ℕ → ℝ) → ℕ → ℕ → ℕ → ℝ :=
+fun g k R B => ∑ i ∈ Finset.range (k + 1), ↑(k.choose i) * ↑R ^ i * ↑B ^ (k - i) / (↑R + ↑B) ^ k * g i (k - i)
+def RedCard.atOrder : ℕ → ℕ → ℕ → ℝ :=
+fun j r b => RedCard.stopped (fun u v => (↑v - ↑u) ^ j) r b
+RedCard.balanced_raw {a : ℝ} (ha : RedCard.IsContact a) (i : ℕ) :
+  Filter.Tendsto (RedCard.rawMoment i) Filter.atTop (nhds (RedCard.limitingRaw a i))
+RedCard.biased_raw_bound (j R B : ℕ) (hB : 0 < B) (hR : B < R) :
+  ∃ L C,
+    0 < C ∧
+      Filter.Tendsto (fun m => RedCard.atOrder j (R * m) (B * m)) Filter.atTop (nhds L) ∧
+        Filter.Tendsto (fun k => RedCard.independentCut (RedCard.atOrder j) k R B) Filter.atTop (nhds L) ∧
+          ∀ (k : ℕ), 1 ≤ k → |L - RedCard.independentCut (RedCard.atOrder j) k R B| ≤ C / ↑k
+RedCard.voepel_balanced :
+  ∃ a,
+    RedCard.IsContact a ∧
+      (∀ (b : ℝ), RedCard.IsContact b → b = a) ∧
+        ∀ (j : ℕ),
+          Filter.Tendsto (RedCard.stdMoment j) Filter.atTop (nhds (RedCard.standardize (RedCard.limitingRaw a) j))
+RedCard.voepel_3_1 (k₁ k₂ : ℕ) (hk : 1 ≤ k₁) (hle : k₁ ≤ k₂) :
+  ∃ u,
+    0 < u 2 - u 1 ^ 2 ∧
+      (k₁ = k₂ → ∃ a, RedCard.IsContact a ∧ u = RedCard.limitingRaw a) ∧
+        (k₁ < k₂ → ∀ (i : ℕ), Filter.Tendsto (RedCard.prefixMoment k₁ k₂ i) Filter.atTop (nhds (u i))) ∧
+          ∀ (j : ℕ),
+            Filter.Tendsto (fun m => RedCard.stdPayoff j (k₂ * m) (k₁ * m)) Filter.atTop
+              (nhds (RedCard.standardize u j))
+'RedCard.stopped_conserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.moment_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.conserved_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.balanced_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.std_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.voepel_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.conserved_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.conserved_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.cut_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.order_cut_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.biased_raw_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.surplus_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.stdPayoff_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.surplus_std_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.voepel_3_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+RedCard.majority_variance (k₁ k₂ : ℕ) (hk : 1 ≤ k₁) (hs : k₁ < k₂) :
+  ∃ v,
+    0 < v ∧
+      Filter.Tendsto
+          (fun m =>
+            have μ := RedCard.payoffExpectation (k₂ * m) (k₁ * m) fun u => u;
+            RedCard.payoffExpectation (k₂ * m) (k₁ * m) fun u => (u - μ) ^ 2)
+          Filter.atTop (nhds v) ∧
+        Filter.Tendsto (fun k => RedCard.prefixMoment k₁ k₂ 2 k - RedCard.prefixMoment k₁ k₂ 1 k ^ 2) Filter.atTop
+          (nhds v)
+RedCard.balanced_skewness :
+  ∃ s, 369e-4 < s ∧ s < 371e-4 ∧ Filter.Tendsto (fun m => RedCard.stdPayoff 3 m m) Filter.atTop (nhds s)
+'RedCard.majority_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RedCard.balanced_skewness' depends on axioms: [propext, Classical.choice, Quot.sound]
 The axiom lists match the expected three standard axioms.
 replaying SheppUrn
 Kernel replay completed.

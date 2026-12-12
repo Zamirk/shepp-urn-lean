@@ -45,3 +45,34 @@ import RedCard
 #print axioms RedCard.variance_limit
 #print axioms RedCard.voepel_3_2
 #print axioms RedCard.voepel_formula
+#print RedCard.stdPayoff
+#print RedCard.standardize
+#print RedCard.limitingRaw
+#print RedCard.initialCoef
+#print RedCard.contactCoef
+#print RedCard.prefixMoment
+#print RedCard.independentCut
+#print RedCard.atOrder
+#check RedCard.balanced_raw
+#check RedCard.biased_raw_bound
+#check RedCard.voepel_balanced
+#check RedCard.voepel_3_1
+#print axioms RedCard.stopped_conserved
+#print axioms RedCard.moment_gap
+#print axioms RedCard.conserved_diag
+#print axioms RedCard.balanced_raw
+#print axioms RedCard.std_limit
+#print axioms RedCard.voepel_balanced
+#print axioms RedCard.conserved_bias
+#print axioms RedCard.conserved_tail
+#print axioms RedCard.cut_tendsto
+#print axioms RedCard.order_cut_gap
+#print axioms RedCard.biased_raw_bound
+#print axioms RedCard.surplus_variance
+#print axioms RedCard.stdPayoff_eq
+#print axioms RedCard.surplus_std_limit
+#print axioms RedCard.voepel_3_1
+#check RedCard.majority_variance
+#check RedCard.balanced_skewness
+#print axioms RedCard.majority_variance
+#print axioms RedCard.balanced_skewness

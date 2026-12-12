@@ -17,7 +17,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Winnings in Shepp's urn
 
-The main theorems are RedCard.voepel_formula, RedCard.card_game and
+The main theorems are RedCard.voepel_3_1, RedCard.voepel_formula, RedCard.card_game and
 RedCard.extra_red_card. Generated from the project modules by bundle.py.
 Lean 4.33.1 with Mathlib at 0df444a360eaa60ab8c11dca51a86af692955474.
 
@@ -2969,7 +2969,7 @@ private theorem children_strip (r b : ℕ) (h : (b : ℝ) - r < V (r + 1) (b + 1
       show (r : ℝ) + 1 + b = r + b + 1 by ring]
   constructor <;> linarith
 
-private theorem stopped_compare (m : ℕ) (q p C l : ℝ) (g j k u : ℕ → ℕ → ℝ)
+theorem stopped_compare (m : ℕ) (q p C l : ℝ) (g j k u : ℕ → ℕ → ℝ)
     (h : ∀ r b : ℕ, r + b ≤ m + m → r ≤ b → (b : ℝ) - r ≤ 4 * √(r + b : ℝ) →
       |g r b - q * j r b| ≤ p * (C + l * k r b - u r b))
     (r b : ℕ) (ht : r + b ≤ m + m) (hx : (b : ℝ) - r ≤ 4 * √(r + b : ℝ)) :
@@ -3539,6 +3539,1552 @@ end RedCard
 
 end
 
+-- Conserved
+/-!
+# A family of conserved quantities for the urn
+
+Order one is H and order two is the time-surplus function plus one.
+Higher orders are defined entirely by recurrence. A simultaneous induction
+tracks the ordinary and signed averages of the two successor states.
+-/
+
+noncomputable section
+namespace RedCard
+
+/-- The order-j conserved function at r remaining reds and b remaining blacks. -/
+def conserved : ℕ → ℕ → ℕ → ℝ
+  | 0, _, _ => 1
+  | 1, r, b => H r b
+  | 2, r, b => ((b : ℝ) - r) * H r b + ((r + b : ℝ) + 1)
+  | j + 3, r, b => ((b : ℝ) - r) * conserved (j + 2) r b +
+      ((j : ℝ) + 1) * ((r + b : ℝ) + j + 2) * conserved (j + 1) r b
+
+/-- For order n+1 the signed average is n times the previous order,
+except at order one where the signed average is one. -/
+private def signedTerm : ℕ → ℕ → ℕ → ℝ
+  | 0, _, _ => 1
+  | n + 1, r, b => ((n : ℝ) + 1) * conserved (n + 1) r b
+
+private theorem next_conserved (n r b : ℕ) :
+    conserved (n + 2) r b = ((b : ℝ) - r) * conserved (n + 1) r b +
+      ((r + b : ℝ) + n + 1) * signedTerm n r b := by
+  cases n with
+  | zero => simp [conserved, signedTerm]
+  | succ n =>
+    rw [conserved.eq_4, signedTerm.eq_2]
+    push_cast
+    ring
+
+private theorem red_only (n r : ℕ) :
+    conserved (n + 1) r 0 = (n.factorial : ℝ) ∧ signedTerm n r 0 = (n.factorial : ℝ) := by
+  induction n with
+  | zero => simp [conserved, signedTerm]
+  | succ n ih =>
+    rw [next_conserved, signedTerm.eq_2, ih.1, ih.2, Nat.factorial_succ]
+    push_cast
+    constructor <;> ring
+
+/-- At the empty deck and at every red-only deck the positive orders
+are factorials. -/
+theorem conserved_red (n r : ℕ) : conserved (n + 1) r 0 = (n.factorial : ℝ) :=
+  (red_only n r).1
+
+/- In `averages`, c is the parent value and u,v are the two child values,
+with the red draw first. d,e,f denote the corresponding signed terms.
+All identities have been multiplied through by the positive deck size t.
+The last identity also covers order one, where d=e=f=1. -/
+private def averages (R B t x n c u v d e f : ℝ) : Prop :=
+  R * u + B * v = t * c ∧
+  R * u - B * v = t * d ∧
+  R * e + B * f = t * d ∧
+  (t + n) * (R * e - B * f) = t * (n * c - x * d)
+
+private theorem averages_next {R B t x n c u v d e f : ℝ}
+    (h : averages R B t x n c u v d e f) :
+    averages R B t x (n + 1)
+      (x * c + (t + n + 1) * d)
+      ((x + 1) * u + (t + n) * e)
+      ((x - 1) * v + (t + n) * f)
+      ((n + 1) * c) ((n + 1) * u) ((n + 1) * v) := by
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := h
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · linear_combination x * h₁ + h₂ + (t + n) * h₃
+  · linear_combination x * h₂ + h₁ + h₄
+  · linear_combination (n + 1) * h₁
+  · linear_combination (t + n + 1) * (n + 1) * h₂
+
+private theorem conserved_averages (n r b : ℕ) :
+    averages (r + 1) (b + 1) (r + b + 2) ((b : ℝ) - r) n
+      (conserved (n + 1) (r + 1) (b + 1))
+      (conserved (n + 1) r (b + 1))
+      (conserved (n + 1) (r + 1) b)
+      (signedTerm n (r + 1) (b + 1))
+      (signedTerm n r (b + 1))
+      (signedTerm n (r + 1) b) := by
+  induction n with
+  | zero =>
+    simp only [Nat.zero_add, Nat.cast_zero, conserved.eq_2, signedTerm.eq_1]
+    have hr := H_add_red r (b + 1)
+    have hb : H (r + 1) (b + 1) = _ := H.eq_2 _ _
+    push_cast at hr hb
+    rw [show (r : ℝ) + (b + 1) + 1 = r + b + 2 by ring] at hr
+    rw [show (r : ℝ) + 1 + b + 1 = r + b + 2 by ring] at hb
+    field_simp at hr hb
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · linarith
+    · linarith
+    · ring
+    · ring
+  | succ n ih =>
+    rw [next_conserved, next_conserved n r (b + 1), next_conserved n (r + 1) b,
+      signedTerm.eq_2, signedTerm.eq_2, signedTerm.eq_2]
+    push_cast
+    convert! averages_next ih using 1 <;> ring
+
+/-- For any order, a draw from a deck with both colours preserves the
+expected value of the conserved function. -/
+theorem conserved_harmonic (j r b : ℕ) :
+    conserved j (r + 1) (b + 1) =
+      drawAverage r b (conserved j r (b + 1)) (conserved j (r + 1) b) := by
+  unfold drawAverage
+  rw [eq_div_iff (by positivity)]
+  cases j with
+  | zero => simp only [conserved.eq_1]; ring
+  | succ n =>
+    rw [mul_comm]
+    exact (conserved_averages n r b).1.symm
+
+/-- Under optimal play with stopping on ties the order-j function at the
+final deck has expectation equal to its initial value. -/
+theorem stopped_conserved (j r b : ℕ) : stopped (conserved j) r b = conserved j r b := by
+  induction r generalizing b with
+  | zero => rw [stopped]
+  | succ r ih =>
+    induction b with
+    | zero =>
+      rw [stopped]
+      cases j with
+      | zero => simp [conserved]
+      | succ n => rw [conserved_red, conserved_red]
+    | succ b jh =>
+      rw [stopped]
+      split
+      · rw [ih, jh, ← conserved_harmonic]
+      · rfl
+
+end RedCard
+
+end
+
+-- MomentBase
+/-! The contact coefficients are indexed one below the moment order.
+They avoid denominators at the stopping point. -/
+noncomputable section
+namespace RedCard
+
+def contactCoef (a : ℝ) : ℕ → ℝ
+  | 0 => 1
+  | 1 => 1
+  | j+2 => a^2 * (contactCoef a (j+1) + ((j:ℝ)+1)*contactCoef a j)
+
+theorem contactCoef_pos {a : ℝ} (ha : IsContact a) (j : ℕ) :
+    0 < contactCoef a j := by
+  induction j using Nat.twoStepInduction with
+  | zero => norm_num [contactCoef]
+  | one => norm_num [contactCoef]
+  | more j h₀ h₁ =>
+    rw [contactCoef]
+    have := ha.1
+    positivity
+
+end RedCard
+
+end
+
+-- MomentDiagonal
+/-! Initial values of the conserved functions on the diagonal. -/
+noncomputable section
+namespace RedCard
+open Filter Real Topology
+
+/-- F_(j+1)(0). The Gaussian integrals alternate between two products. -/
+def initialCoef : ℕ → ℝ
+  | 0 => √(π/2)
+  | 1 => 1
+  | j+2 => ((j:ℝ)+1)*initialCoef j
+
+/-- Proposed moments of winnings divided by the square root of the deck size.
+Both coefficient sequences are defined by finite recurrences. -/
+def limitingRaw (a : ℝ) : ℕ → ℝ
+  | 0 => 1
+  | j+1 => (a^2)^j * (1-a^2) * initialCoef j / contactCoef a j
+
+theorem limitingRaw_variance {a : ℝ} (ha : IsContact a) :
+    0 < limitingRaw a 2 - (limitingRaw a 1)^2 := by
+  have hh := cents ha
+  have hh1 : 0 < 1-a^2 := by linarith
+  have hh2 : 0 < a^2 - (1-a^2)*(π/2) := by
+    linarith [mul_lt_mul_of_pos_left Real.pi_lt_four hh1]
+  simp only [limitingRaw, initialCoef, pow_zero, pow_one, one_mul, mul_one, contactCoef,
+    div_one, mul_pow, Real.sq_sqrt (by positivity : 0 ≤ π/2)]
+  linarith only [mul_pos hh1 hh2]
+
+theorem deckSize_atTop :
+    Tendsto (fun m : ℕ => (m:ℝ)+m) atTop atTop := by
+  exact tendsto_atTop_mono (fun m => le_add_of_nonneg_right (Nat.cast_nonneg m))
+    (tendsto_natCast_atTop_atTop (R := ℝ))
+
+private theorem diag_H :
+    Tendsto (fun m : ℕ => H m m / √((m:ℝ)+m)) atTop (𝓝 (√(π/2))) := by
+  obtain ⟨C,hC,hd⟩ := grid_bound
+  have ht : Tendsto (fun m : ℕ => C / ((m:ℝ)+m)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop deckSize_atTop
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+  · exact Eventually.of_forall fun _ => norm_nonneg _
+  filter_upwards [eventually_gt_atTop 0] with m hm
+  have h := (hd m m (by omega) le_rfl (by rw [sub_self]; positivity)).1
+  rw [sub_self, zero_div, mills_zero] at h
+  have hp : 0 < √((m:ℝ)+m) := by positivity
+  rw [Real.norm_eq_abs, show H m m / √((m:ℝ)+m) - √(π/2) =
+      (H m m - √((m:ℝ)+m)*√(π/2)) / √((m:ℝ)+m) by field_simp,
+    abs_div, abs_of_pos hp]
+  apply (div_le_div_of_nonneg_right h hp.le).trans
+  rw [div_div, ← sq, Real.sq_sqrt (by positivity)]
+
+private theorem diag_ratio (k : ℝ) :
+    Tendsto (fun m : ℕ => ((m:ℝ)+m+k) / ((m:ℝ)+m)) atTop (𝓝 1) := by
+  have ht : Tendsto (fun m : ℕ => k / ((m:ℝ)+m)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop deckSize_atTop
+  have h := ht.const_add 1
+  rw [add_zero] at h
+  apply h.congr'
+  filter_upwards [eventually_gt_atTop 0] with m hm
+  rw [add_div, div_self (by positivity)]
+
+theorem conserved_diag (j : ℕ) :
+    Tendsto (fun m : ℕ => conserved (j+1) m m / (√((m:ℝ)+m))^(j+1))
+      atTop (𝓝 (initialCoef j)) := by
+  induction j using Nat.twoStepInduction with
+  | zero => simpa [conserved, initialCoef] using diag_H
+  | one =>
+    rw [initialCoef]
+    apply (diag_ratio 1).congr
+    intro m
+    simp [conserved, Real.sq_sqrt (by positivity : 0 ≤ (m:ℝ)+m)]
+  | more j h₀ _ =>
+    have h := ((diag_ratio ((j:ℝ)+2)).mul h₀).const_mul ((j:ℝ)+1)
+    rw [one_mul] at h
+    rw [initialCoef]
+    apply h.congr'
+    filter_upwards [eventually_gt_atTop 0] with m hm
+    simp only [conserved.eq_4, sub_self, zero_mul, zero_add]
+    rw [show j+2+1=j+1+2 by omega, pow_add _ (j+1) 2, Real.sq_sqrt (by positivity : 0 ≤ (m:ℝ)+m)]
+    ring
+
+end RedCard
+
+end
+
+-- MomentGap
+/-!
+# Pointwise comparison for all positive orders
+
+On the stopping strip let x be the payoff, t the remaining deck size and
+R the shifted residual K + (1-a²)H - x. The variance estimate controls
+the distance from the contact curve. In the recurrence for the next order,
+the only new error is proportional to x² - a²(t+j+2).
+-/
+
+noncomputable section
+namespace RedCard
+open Real
+
+/-- Here w is the fourth root of the initial number of pairs. -/
+private lemma contact_square {a K w s x R : ℝ} (ha : 0 < a) (ha' : a < 1)
+    (hk : 1 ≤ K) (hw : 1 ≤ w) (hs : 0 ≤ s) (hs' : s ≤ 2*w^2)
+    (hx : 0 ≤ x) (hx' : x ≤ 4*s) (hr : 1 ≤ R)
+    (hd : (x-a*s)^2 ≤ K*s*R) :
+    |x^2 - a^2*s^2| ≤ 20*K*w*w^2*R := by
+  have hr0 : 0 < R := by linarith
+  have hk0 : 0 < K := by linarith
+  have hw0 : 0 < w := by linarith
+  have hgap : |x-a*s| ≤ 2*K*w*R := by
+    apply (sq_le_sq₀ (abs_nonneg _) (by positivity)).mp
+    rw [sq_abs]
+    have h1 : 1 ≤ K*R := hk.trans (le_mul_of_one_le_right hk0.le hr)
+    have h2 : K*R ≤ 2*(K*R)^2 := by nlinarith only [h1]
+    calc
+      (x-a*s)^2 ≤ K*s*R := hd
+      _ ≤ K*(2*w^2)*R := by gcongr
+      _ = 2*w^2*(K*R) := by ring
+      _ ≤ 2*w^2*(2*(K*R)^2) := mul_le_mul_of_nonneg_left h2 (by positivity)
+      _ = (2*K*w*R)^2 := by ring
+  have hsum : x+a*s ≤ 10*w^2 := by
+    linarith only [hx', hs', mul_le_mul_of_nonneg_right ha'.le hs]
+  rw [show x^2 - a^2*s^2 = (x-a*s)*(x+a*s) by ring, abs_mul,
+    abs_of_nonneg (by positivity : 0 ≤ x+a*s)]
+  exact (mul_le_mul hgap hsum (by positivity) (by positivity)).trans_eq (by ring)
+
+/-- Constant for the next order. The first two terms propagate the previous
+two errors. The last term controls the displacement from the contact curve. -/
+private def nextBound (j : ℕ) (q c K C D : ℝ) : ℝ :=
+  q * 8 * D + ((j : ℝ)+1) * q^2 * (2 + (j+2 : ℝ)) * C +
+    ((j : ℝ)+1) * q * c * 8^(j+1) * (20*K + q*(j+2 : ℝ))
+
+private lemma propagate (j : ℕ) {q c K C D w p t x R A B : ℝ}
+    (hq : 0 < q) (hc : 0 < c) (hk : 1 ≤ K)
+    (hw : 1 ≤ w) (hp : 1 ≤ p) (hr : 1 ≤ R)
+    (ht : 0 ≤ t) (ht' : t ≤ 2*p^2) (hx : 0 ≤ x) (hx' : x ≤ 8*p)
+    (hd : |x^2 - q*t| ≤ 20*K*w*p*R)
+    (hA : |A| ≤ C*w*p^j*R) (hB : |B| ≤ D*w*p^(j+1)*R) :
+    |q*x*B + ((j:ℝ)+1)*q^2*(t+(j+2 : ℝ))*A +
+      ((j:ℝ)+1)*q*c*x^(j+1)*(x^2-q*(t+(j+2 : ℝ)))| ≤
+      nextBound j q c K C D * w * p^(j+2) * R := by
+  have hp0 : 0 < p := by linarith
+  have hw0 : 0 < w := by linarith
+  have hR0 : 0 < R := by linarith
+  have hK0 : 0 < K := by linarith
+  let u := (j : ℝ)+1
+  let v := (j : ℝ)+2
+  have hu : 0 < u := by unfold u; positivity
+  have hv : 0 < v := by unfold v; positivity
+  have htime : t+v ≤ (2+v)*p^2 := by
+    linarith only [ht', le_mul_of_one_le_right hv.le (one_le_pow₀ hp (n:=2))]
+  have hgap : |x^2 - q*(t+v)| ≤ (20*K+q*v)*w*p*R := by
+    rw [mul_add q t v, ← sub_sub]
+    refine (abs_sub _ _).trans ?_
+    rw [abs_of_pos (by positivity : 0 < q*v)]
+    have h1 : 1 ≤ w*p*R := one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le hw hp) hr
+    linarith only [hd, le_mul_of_one_le_right (by positivity : 0 ≤ q*v) h1]
+  have first : |q*x*B| ≤ (q*8*D)*w*p^(j+2)*R := by
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ q*x)]
+    exact (mul_le_mul (mul_le_mul_of_nonneg_left hx' hq.le) hB
+      (abs_nonneg _) (by positivity)).trans_eq (by ring)
+  have second : |u*q^2*(t+v)*A| ≤ (u*q^2*(2+v)*C)*w*p^(j+2)*R := by
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ u*q^2*(t+v))]
+    exact (mul_le_mul (mul_le_mul_of_nonneg_left htime (by positivity : 0 ≤ u*q^2))
+      hA (abs_nonneg _) (by positivity)).trans_eq (by ring)
+  have last : |u*q*c*x^(j+1)*(x^2-q*(t+v))| ≤
+      (u*q*c*8^(j+1)*(20*K+q*v))*w*p^(j+2)*R := by
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ u*q*c*x^(j+1))]
+    have hpow := pow_le_pow_left₀ hx hx' (j+1)
+    rw [mul_pow] at hpow
+    exact (mul_le_mul (mul_le_mul_of_nonneg_left hpow (by positivity : 0 ≤ u*q*c))
+      hgap (abs_nonneg _) (by positivity)).trans_eq (by ring)
+  refine (abs_add_le ..).trans ((add_le_add ((abs_add_le ..).trans
+    (add_le_add first second)) last).trans_eq ?_)
+  unfold nextBound u v
+  ring
+
+private def discrepancy (a : ℝ) (j r b : ℕ) :=
+  contactCoef a j * ((b:ℝ)-r)^(j+1) - (a^2)^j * (1-a^2) * conserved (j+1) r b
+
+private lemma discrepancy_step (a : ℝ) (j r b : ℕ) :
+    discrepancy a (j+2) r b =
+      a^2*((b : ℝ)-r)*discrepancy a (j+1) r b +
+      ((j:ℝ)+1)*(a^2)^2*((r+b:ℝ)+(j+2 : ℝ))*discrepancy a j r b +
+      ((j:ℝ)+1)*a^2*contactCoef a j*((b:ℝ)-r)^(j+1)*
+        (((b:ℝ)-r)^2-a^2*((r+b:ℝ)+(j+2 : ℝ))) := by
+  unfold discrepancy
+  rw [contactCoef.eq_3 a j, conserved.eq_4 r b j]
+  ring
+
+private lemma root_bound {p t : ℝ} (hp : 1 ≤ p) (ht : t ≤ 2*p^2) :
+    √t ≤ 2*(√p)^2 := by
+  have hp0 : 0 ≤ p := by linarith
+  rw [Real.sq_sqrt hp0]
+  exact Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith [sq_nonneg p]⟩
+
+/-- Order two uses the variance comparison with a correction of one in M₂. -/
+private lemma second_order {a K p t x h : ℝ} (ha : IsContact a)
+    (hk : 1 ≤ K) (hp : 1 ≤ p) (ht : 0 ≤ t) (ht' : t ≤ 2*p^2)
+    (hx : 0 ≤ x) (hx' : x ≤ 4*√t) (hr : 1 ≤ K+(1-a^2)*h-x)
+    (hd : (x-a*√t)^2 ≤ K*√t*(K+(1-a^2)*h-x)) :
+    |x^2-a^2*(1-a^2)*(x*h+(t+1))| ≤
+      (100*K+1)*√p*p*(K+(1-a^2)*h-x) := by
+  have hw := Real.one_le_sqrt.mpr hp
+  have hv := variance_algebra ha.1 ha.2.1 hk hw (sqrt_nonneg _) (root_bound hp ht')
+    hx hx' hr hd
+  rw [Real.sq_sqrt ht, pow_succ (√p) 2, Real.sq_sqrt (by linarith : 0 ≤ p)] at hv
+  have hq : |a^2*(1-a^2)| ≤ 1 := by
+    have h1 : a^2 ≤ 1 := by nlinarith [ha.1, ha.2.1]
+    rw [abs_of_nonneg (mul_nonneg (sq_nonneg a) (sub_nonneg.mpr h1))]
+    exact (mul_le_of_le_one_right (sq_nonneg a) (sub_le_self _ (sq_nonneg a))).trans h1
+  have hex : 1 ≤ √p*p*(K+(1-a^2)*h-x) :=
+    one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hw hp) hr
+  rw [show x^2-a^2*(1-a^2)*(x*h+(t+1)) =
+    x^2-a^2*(1-a^2)*(t+x*h) - a^2*(1-a^2) by ring]
+  exact (abs_sub _ _).trans ((add_le_add hv (hq.trans hex)).trans_eq (by ring))
+
+/-- Uniform comparison between a positive power of the stopped surplus and
+the conserved quantity of that order. The same residual controls all orders. -/
+theorem moment_gap {a : ℝ} (ha : IsContact a) (j : ℕ) :
+    ∃ K C : ℝ, 1 ≤ K ∧ 0 < C ∧ ∀ (m r b : ℕ), 1 ≤ m → r+b ≤ m+m →
+      r ≤ b → (b:ℝ)-r ≤ 4*√(r+b:ℝ) →
+      |contactCoef a j * ((b:ℝ)-r)^(j+1) - (a^2)^j*(1-a^2)*conserved (j+1) r b| ≤
+        C * √(√m) * (√m)^j * (K + (1-a^2)*H r b - ((b:ℝ)-r)) := by
+  obtain ⟨K,hK,hgap⟩ := variance_gap ha
+  have hK0 : 0 < K := by linarith
+  let R (r b : ℕ) := K + (1-a^2)*H r b - ((b:ℝ)-r)
+  have aux (k : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ (p : ℝ) (r b : ℕ),
+      1 ≤ p → (r+b:ℝ) ≤ 2*p^2 → r ≤ b → (b:ℝ)-r ≤ 4*√(r+b:ℝ) →
+        |discrepancy a k r b| ≤ C * √p * p^k * R r b := by
+    induction k using Nat.twoStepInduction with
+    | zero =>
+      refine ⟨K,hK0,?_⟩
+      intro p r b hp _ hr hx
+      have hR : 1 ≤ R r b := (hgap r b hr hx).1
+      have hR0 : 0 ≤ R r b := by linarith
+      have hkR : K ≤ K * R r b := le_mul_of_one_le_right hK0.le hR
+      have hRk : R r b ≤ K * R r b := le_mul_of_one_le_left hR0 hK
+      have e : discrepancy a 0 r b = K - R r b := by
+        simp only [discrepancy, contactCoef, conserved, pow_zero, one_mul, R]
+        ring
+      rw [e, pow_zero, mul_one]
+      calc
+        _ ≤ K * R r b := abs_le.mpr ⟨by linarith, by linarith⟩
+        _ ≤ _ := mul_le_mul_of_nonneg_right
+          (le_mul_of_one_le_right hK0.le (Real.one_le_sqrt.mpr hp)) hR0
+    | one =>
+      refine ⟨100*K+1,by positivity,?_⟩
+      intro p r b hp ht hr hx
+      obtain ⟨hR,hd⟩ := hgap r b hr hx
+      simp only [discrepancy, contactCoef, conserved, pow_one, one_mul]
+      exact second_order ha hK hp (by positivity) ht (sub_nonneg.mpr (Nat.cast_le.mpr hr))
+        hx hR hd
+    | more k ih ih' =>
+      obtain ⟨C,hC,hc⟩ := ih
+      obtain ⟨D,hD,hd⟩ := ih'
+      have hq : 0 < a^2 := pow_pos ha.1 _
+      have hcoef := contactCoef_pos ha k
+      refine ⟨nextBound k (a^2) (contactCoef a k) K C D, by unfold nextBound; positivity, ?_⟩
+      intro p r b hp ht hr hx
+      obtain ⟨hR,hdev⟩ := hgap r b hr hx
+      have hx0 : 0 ≤ (b:ℝ)-r := sub_nonneg.mpr (Nat.cast_le.mpr hr)
+      have hs := root_bound hp ht
+      have hsq := contact_square ha.1 ha.2.1 hK (Real.one_le_sqrt.mpr hp)
+        (sqrt_nonneg _) hs hx0 hx hR hdev
+      have hp0 : 0 ≤ p := by linarith
+      rw [Real.sq_sqrt (by positivity : 0 ≤ (r+b:ℝ)), Real.sq_sqrt hp0] at hsq
+      rw [Real.sq_sqrt hp0] at hs
+      rw [discrepancy_step]
+      exact propagate k hq hcoef hK (Real.one_le_sqrt.mpr hp) hp hR
+        (by positivity) ht hx0 (by linarith only [hx,hs]) hsq
+        (hc p r b hp ht hr hx) (hd p r b hp ht hr hx)
+  obtain ⟨C,hC,hc⟩ := aux j
+  refine ⟨K,C,hK,hC,?_⟩
+  intro m r b hm ht hr hx
+  have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
+  have ht' : (r+b:ℝ) ≤ 2*(√m)^2 := by
+    rw [Real.sq_sqrt (by positivity), two_mul]
+    exact_mod_cast ht
+  exact hc (√m) r b (Real.one_le_sqrt.mpr hm') ht' hr hx
+
+end RedCard
+
+end
+
+-- Standard
+/-!
+# Standardized moments from raw moments
+
+The finite-deck definitions use the total payout under Voepel's rule,
+including stopping on ties. Scaling the payout by the square root of the
+deck size leaves the standardized moments unchanged. The binomial theorem
+then reduces their convergence to convergence of finitely many raw moments.
+-/
+
+noncomputable section
+namespace RedCard
+open Filter Real Topology
+
+/-- Raw moment of the payout divided by the square root of the deck size. -/
+def rawMoment (j m : ℕ) : ℝ :=
+  payoffExpectation m m (fun u => (u / Real.sqrt ((m:ℝ)+m))^j)
+
+/-- Central moment divided by the corresponding power of the standard
+deviation. In particular order four gives ordinary kurtosis. -/
+def stdMoment (j m : ℕ) : ℝ :=
+  payoffExpectation m m (fun u =>
+    ((u - payoffExpectation m m (fun v => v)) / Real.sqrt (voepelVariance m))^j)
+
+/-- Convert a sequence of raw moments to a standardized moment. -/
+def standardize (u : ℕ → ℝ) (j : ℕ) : ℝ :=
+  (∑ i ∈ Finset.range (j+1), u i * (-u 1)^(j-i) * (j.choose i : ℝ)) /
+    (Real.sqrt (u 2 - (u 1)^2))^j
+
+/-- Constants factor out of the expectation of the final payoff. -/
+theorem payoffExpectation_mul (r b : ℕ) (f : ℝ → ℝ) (c : ℝ) :
+    payoffExpectation r b (fun u => f u * c) = payoffExpectation r b f * c := by
+  induction r generalizing b f with
+  | zero => simp only [payoffExpectation]
+  | succ r ih =>
+    induction b generalizing f with
+    | zero => simp only [payoffExpectation]
+    | succ b jh =>
+      simp only [payoffExpectation]
+      split
+      · rw [ih (b+1) (fun u => f (1+u)), jh (fun u => f (u-1))]
+        unfold drawAverage
+        ring
+      · rfl
+
+theorem payoffExpectation_div (r b : ℕ) (f : ℝ → ℝ) (c : ℝ) :
+    payoffExpectation r b (fun u => f u / c) = payoffExpectation r b f / c := by
+  simp only [div_eq_mul_inv]
+  exact payoffExpectation_mul _ _ _ _
+
+/-- The expected value of a finite sum is the sum of the expected values. -/
+theorem payoffExpectation_sum (r b : ℕ) (s : Finset ℕ) (f : ℕ → ℝ → ℝ) :
+    payoffExpectation r b (fun u => ∑ i ∈ s, f i u) =
+      ∑ i ∈ s, payoffExpectation r b (f i) := by
+  induction r generalizing b f with
+  | zero => simp only [payoffExpectation]
+  | succ r ih =>
+    induction b generalizing f with
+    | zero => simp only [payoffExpectation]
+    | succ b jh =>
+      by_cases h : 0 < oneDraw r b
+      · simp only [payoffExpectation, if_pos h]
+        rw [ih (b+1) (fun i u => f i (1+u)), jh (fun i u => f i (u-1))]
+        simp only [drawAverage, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_div]
+      · simp only [payoffExpectation, if_neg h]
+
+/-- Expand a central moment before taking its expectation. -/
+theorem payoffExpectation_centered (r b : ℕ) (f : ℝ → ℝ) (c : ℝ) (j : ℕ) :
+    payoffExpectation r b (fun u => (f u - c)^j) =
+      ∑ i ∈ Finset.range (j+1),
+        payoffExpectation r b (fun u => (f u)^i) * (-c)^(j-i) * (j.choose i : ℝ) := by
+  have he (u : ℝ) : (f u - c)^j =
+      ∑ i ∈ Finset.range (j+1), (f u)^i * (-c)^(j-i) * (j.choose i : ℝ) := by
+    rw [sub_eq_add_neg, add_pow]
+  simp_rw [he]
+  rw [payoffExpectation_sum r b _ (fun i u => (f u)^i * (-c)^(j-i) * (j.choose i : ℝ))]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [payoffExpectation_mul r b (fun u => (f u)^i * (-c)^(j-i)),
+    payoffExpectation_mul r b (fun u => (f u)^i)]
+
+/-- On a balanced deck the payoff equals the black surplus at the stop. -/
+theorem rawMoment_eq_stopped (j m : ℕ) :
+    rawMoment j m = stopped (fun r b => ((b:ℝ)-r)^j) m m / (Real.sqrt ((m:ℝ)+m))^j := by
+  unfold rawMoment
+  simp_rw [div_pow]
+  rw [payoffExpectation_div m m (fun u => u^j), payoff_eq_stopped]
+  simp only [sub_self, zero_add]
+
+theorem rawMoment_mean (m : ℕ) :
+    rawMoment 1 m = payoffExpectation m m (fun v => v) / Real.sqrt ((m:ℝ)+m) := by
+  simp only [rawMoment, pow_one]
+  exact payoffExpectation_div _ _ (fun v => v) _
+
+/-- The variance of the scaled payout is the unscaled variance divided
+by the square of the scale. -/
+theorem rawMoment_variance (m : ℕ) :
+    rawMoment 2 m - (rawMoment 1 m)^2 =
+      voepelVariance m / (Real.sqrt ((m:ℝ)+m))^2 := by
+  rw [rawMoment_eq_stopped, rawMoment_eq_stopped, voepelVariance_eq, urnVariance_eq]
+  simp only [pow_one, stopped_mean, div_pow, sub_div]
+
+/-- The normalized and unnormalized payouts yield the same result. -/
+theorem stdMoment_eq (j m : ℕ) (hm : 0 < m) :
+    stdMoment j m = standardize (fun i => rawMoment i m) j := by
+  let s := Real.sqrt ((m:ℝ)+m)
+  let μ := payoffExpectation m m (fun v => v)
+  have hs : 0 < s := by unfold s; positivity
+  have hscale : √(rawMoment 2 m - (rawMoment 1 m)^2) =
+      √(voepelVariance m) / s := by
+    rw [rawMoment_variance, Real.sqrt_div' _ (sq_nonneg _), Real.sqrt_sq hs.le]
+  have hid (u : ℝ) :
+      ((u - μ) / √(voepelVariance m))^j =
+        (u/s - rawMoment 1 m)^j / (√(rawMoment 2 m - (rawMoment 1 m)^2))^j := by
+    rw [hscale, show rawMoment 1 m = μ/s from rawMoment_mean m, ← sub_div, ← div_pow,
+      div_div_div_cancel_right₀ hs.ne']
+  change payoffExpectation m m (fun u => ((u - μ) / √(voepelVariance m))^j) = _
+  simp_rw [hid]
+  rw [payoffExpectation_div m m (fun u => (u/s - rawMoment 1 m)^j),
+      payoffExpectation_centered m m (fun u => u/s)]
+  rfl
+
+/-- At a positive limiting variance, standardization preserves componentwise
+convergence of raw moments. -/
+theorem tendsto_standardize (v : ℕ → ℕ → ℝ) (u : ℕ → ℝ)
+    (h : ∀ i, Tendsto (fun m => v m i) atTop (𝓝 (u i)))
+    (hv : 0 < u 2 - (u 1)^2) (j : ℕ) :
+    Tendsto (fun m => standardize (v m) j) atTop (𝓝 (standardize u j)) := by
+  unfold standardize
+  apply Tendsto.div
+  · apply tendsto_finsetSum
+    intro i _
+    exact ((h i).mul ((h 1).neg.pow (j-i))).mul tendsto_const_nhds
+  · exact ((h 2).sub ((h 1).pow 2)).sqrt.pow j
+  · exact pow_ne_zero j (Real.sqrt_pos.mpr hv).ne'
+
+/-- The standardized moments converge whenever all scaled raw moments
+converge and the limiting variance is positive. -/
+theorem std_limit (u : ℕ → ℝ) (h : ∀ j, Filter.Tendsto (rawMoment j) Filter.atTop (𝓝 (u j)))
+    (hv : 0 < u 2 - (u 1)^2) (j : ℕ) :
+    Filter.Tendsto (stdMoment j) Filter.atTop (𝓝 (standardize u j)) := by
+  apply (tendsto_standardize (fun m i => rawMoment i m) u h hv j).congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with m hm
+  exact (stdMoment_eq j m hm).symm
+
+end RedCard
+
+end
+
+-- MomentLimit
+/-! Balanced urns. A pointwise estimate at the optimal stop, integrated
+by finite recursion, gives a common rate for each fixed order. -/
+noncomputable section
+namespace RedCard
+open Filter Real Topology
+
+theorem stopped_scale (f : ℕ → ℕ → ℝ) (c : ℝ) (r b : ℕ) :
+    stopped (fun i j => c * f i j) r b = c * stopped f r b := by
+  induction r generalizing b with
+  | zero => simp [stopped]
+  | succ r ih =>
+    induction b with
+    | zero => simp [stopped]
+    | succ b jh =>
+      simp only [stopped]
+      split
+      · rw [ih, jh]
+        unfold drawAverage
+        ring
+      · rfl
+
+theorem averaged_gap {a : ℝ} (ha : IsContact a) (j : ℕ) :
+    ∃ B : ℝ, 0 < B ∧ ∀ m : ℕ, 1 ≤ m →
+      |contactCoef a j * stopped (fun r b => ((b:ℝ)-r)^(j+1)) m m -
+       (a^2)^j*(1-a^2)*conserved (j+1) m m| ≤ B * √(√m) * (√m)^j := by
+  obtain ⟨K,C,hK,hC,gap⟩ := moment_gap ha j
+  obtain ⟨e,he,_,D₀,hD,tube⟩ := tube_estimate ha
+  have hk : 0 < K := by linarith
+  refine ⟨C*(K+D₀),by positivity,?_⟩
+  intro m hm
+  have h := stopped_compare m ((a^2)^j*(1-a^2)) (C * √(√m) * (√m)^j)
+    K (1-a^2) (fun r b => contactCoef a j * ((b:ℝ)-r)^(j+1))
+    (conserved (j+1)) H (fun r b => (b:ℝ)-r)
+    (fun r b => gap m r b hm) m m le_rfl (by rw [sub_self]; positivity)
+  rw [stopped_scale (fun r b => ((b:ℝ)-r)^(j+1)), stopped_conserved,
+    stopped_H, stopped_mean] at h
+  have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
+  have hD' : |D (1-a^2) m m| ≤ D₀ :=
+    (tube m hm m m (by omega) (by rw [sub_self,abs_zero]; positivity)).trans
+      (mul_le_of_le_one_right hD.le (Real.rpow_le_one_of_one_le_of_nonpos hm' (by linarith)))
+  have ht : K+(1-a^2)*H m m-V m m ≤ K+D₀ := by
+    unfold D at hD'
+    linarith [(abs_le.mp hD').1]
+  exact h.trans ((mul_le_mul_of_nonneg_left ht (by positivity)).trans_eq (by ring))
+
+private theorem moment_divide (m j : ℕ) (hm : 1 ≤ m) {U W B : ℝ} (hB : 0 < B)
+    (h : |U-W| ≤ B * √(√m) * (√m)^j) :
+    |U / √((m:ℝ)+m)^(j+1) - W / √((m:ℝ)+m)^(j+1)| ≤ B / √(√m) := by
+  have hm0 : (0:ℝ) < m := Nat.cast_pos.mpr hm
+  have hs : √m ≤ √((m:ℝ)+m) := Real.sqrt_le_sqrt (by linarith)
+  rw [← sub_div, abs_div, abs_of_pos (by positivity : 0 < √((m:ℝ)+m)^(j+1)),
+    div_le_div_iff₀ (by positivity) (by positivity)]
+  calc
+    _ ≤ B * √(√m) * (√m)^j * √(√m) := mul_le_mul_of_nonneg_right h (by positivity)
+    _ = B * (√m)^(j+1) := by
+      rw [pow_succ]
+      linear_combination B * (√m)^j * Real.sq_sqrt (Real.sqrt_nonneg (m:ℝ))
+    _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hs _) hB.le
+
+/-- All fixed-order raw moments converge after scaling by the square root
+of the initial card count. Order zero is the constant one. -/
+theorem balanced_raw {a : ℝ} (ha : IsContact a) (i : ℕ) :
+    Tendsto (rawMoment i) atTop (𝓝 (limitingRaw a i)) := by
+  cases i with
+  | zero =>
+    have he (m : ℕ) : rawMoment 0 m = 1 := by
+      rw [rawMoment_eq_stopped]
+      simp only [pow_zero, div_one]
+      simpa only [conserved] using stopped_conserved 0 m m
+    simpa only [show rawMoment 0 = fun _ => 1 from funext he,limitingRaw] using
+      (tendsto_const_nhds (x := (1:ℝ)) (f := (atTop : Filter ℕ)))
+  | succ j =>
+    let q := (a^2)^j*(1-a^2)
+    obtain ⟨B,hB,h⟩ := averaged_gap ha j
+    have ht : Tendsto (fun m : ℕ => B / √(√m)) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop.comp
+        (Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))))
+    have he : Tendsto (fun m => contactCoef a j * rawMoment (j+1) m -
+        q*(conserved (j+1) m m / √((m:ℝ)+m)^(j+1))) atTop (𝓝 0) := by
+      rw [tendsto_zero_iff_norm_tendsto_zero]
+      apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+      · exact Eventually.of_forall fun _ => norm_nonneg _
+      filter_upwards [eventually_ge_atTop 1] with m hm
+      rw [Real.norm_eq_abs,rawMoment_eq_stopped,← mul_div_assoc,← mul_div_assoc]
+      exact moment_divide m j hm hB (h m hm)
+    have hc := contactCoef_pos ha j
+    have hv := (he.add ((conserved_diag j).const_mul q)).div_const (contactCoef a j)
+    rw [zero_add] at hv
+    rw [limitingRaw]
+    apply hv.congr
+    intro m
+    rw [sub_add_cancel, mul_div_cancel_left₀ _ hc.ne']
+
+/-- Voepel Problem 3.1, balanced decks. Ordinary standardized moments
+at all fixed orders under the actual stop-on-ties payoff recursion. -/
+theorem voepel_balanced :
+    ∃ a : ℝ, IsContact a ∧ (∀ b : ℝ, IsContact b → b = a) ∧
+      ∀ j : ℕ, Tendsto (stdMoment j) atTop (𝓝 (standardize (limitingRaw a) j)) := by
+  obtain ⟨a,ha,hu⟩ := existsUnique_contact
+  exact ⟨a,ha,hu,std_limit _ (balanced_raw ha) (limitingRaw_variance ha)⟩
+
+end RedCard
+
+end
+
+-- MomentTail
+/-!
+# Tail control from conserved quantities
+
+On decks with a nonnegative black surplus, an even conserved quantity
+dominates a power of the remaining deck size. Along rays with strictly
+more red cards, all conserved quantities stay bounded. These two estimates
+allow control of late visits to the stopping set without a probability model.
+-/
+
+namespace RedCard
+
+private lemma conserved_black_nonneg (j b : ℕ) : 0 ≤ conserved j 0 b := by
+  cases j with
+  | zero => simp [conserved]
+  | succ n =>
+    induction n using Nat.twoStepInduction with
+    | zero => exact (H_pos 0 b).le
+    | one =>
+      rw [conserved.eq_3, Nat.cast_zero, sub_zero]
+      have h := H_pos 0 b
+      positivity
+    | more n h₀ h₁ =>
+      rw [conserved.eq_4, Nat.cast_zero, sub_zero]
+      positivity
+
+/-- All orders are nonnegative, even at decks with negative surplus.
+Use the two axes and the averaging law to handle the interior. -/
+theorem conserved_nonneg (j r b : ℕ) : 0 ≤ conserved j r b := by
+  induction r generalizing b with
+  | zero => exact conserved_black_nonneg j b
+  | succ r ih =>
+    induction b with
+    | zero =>
+      cases j with
+      | zero => simp [conserved]
+      | succ n => rw [conserved_red]; positivity
+    | succ b hb =>
+      rw [conserved_harmonic]
+      unfold drawAverage
+      exact div_nonneg (add_nonneg (mul_nonneg (by positivity) (ih _))
+        (mul_nonneg (by positivity) hb)) (by positivity)
+
+/-- At every stop, even orders bound the corresponding powers of the
+remaining deck size. -/
+theorem conserved_tail (j r b : ℕ) (h : r ≤ b) :
+    (r+b : ℝ)^(j+1) ≤ conserved (2*(j+1)) r b := by
+  have hx : 0 ≤ (b : ℝ) - r := sub_nonneg.mpr (Nat.cast_le.mpr h)
+  induction j with
+  | zero =>
+    rw [pow_one, show 2*(0+1) = 2 by decide, conserved.eq_3]
+    exact le_add_of_nonneg_of_le (mul_nonneg hx (H_pos r b).le) (by linarith)
+  | succ j ih =>
+    rw [pow_succ, show 2*(j.succ+1) = (2*j+1)+3 by omega, conserved.eq_4]
+    refine le_add_of_nonneg_of_le (mul_nonneg hx (conserved_nonneg _ _ _)) ?_
+    rw [show 2*j+1+1 = 2*(j+1) by omega, mul_comm _ (r+b : ℝ)]
+    refine mul_le_mul ?_ ih (by positivity) (by positivity)
+    apply le_trans _ (le_mul_of_one_le_left (by positivity) (by
+      linarith [Nat.cast_nonneg (α := ℝ) (2*j+1)]))
+    linarith [Nat.cast_nonneg (α := ℝ) (2*j+1)]
+
+/-- Nonnegativity two orders ahead turns the recurrence into an upper
+bound at a deck with more reds than blacks. A common slack factor lets the
+same inequality handle order zero. -/
+private lemma bias_step (j r b : ℕ) :
+    ((r : ℝ) - b) * conserved (j+1) r b ≤
+      ((j : ℝ)+1) * ((r+b : ℝ)+j+1) * conserved j r b := by
+  cases j with
+  | zero =>
+    have h := conserved_nonneg 2 r b
+    rw [conserved.eq_3] at h
+    simp only [Nat.zero_add, Nat.cast_zero, conserved.eq_1, conserved.eq_2]
+    linarith
+  | succ j =>
+    have h := conserved_nonneg (j+3) r b
+    rw [conserved.eq_4] at h
+    push_cast
+    have hp : 0 ≤ ((r+b : ℝ)+j+2)*conserved (j+1) r b :=
+      mul_nonneg (by positivity) (conserved_nonneg _ _ _)
+    linarith only [h,hp]
+
+/-- Every fixed order is bounded uniformly in the multiplier m on a ray
+whose red count exceeds its black count. -/
+theorem conserved_bias (j R B : ℕ) (hB : 0 < B) (hR : B < R) :
+    ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 1 ≤ m → conserved j (R*m) (B*m) ≤ C := by
+  have hB' : (0 : ℝ) < B := Nat.cast_pos.mpr hB
+  have hd : (1 : ℝ) ≤ (R : ℝ) - B := by
+    have hs : (B : ℝ) + 1 ≤ R := by exact_mod_cast hR
+    linarith
+  induction j with
+  | zero => exact ⟨1,by norm_num,fun _ _ => by simp [conserved]⟩
+  | succ j ih =>
+    obtain ⟨C,hC,h⟩ := ih
+    refine ⟨((j : ℝ)+1)*((R+B : ℝ)+j+1)*C, by positivity, ?_⟩
+    intro m hm
+    have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    have hstep := bias_step j (R*m) (B*m)
+    rw [Nat.cast_mul, Nat.cast_mul] at hstep
+    have hscale : (m : ℝ) ≤ (R : ℝ)*m - (B : ℝ)*m := by
+      rw [← sub_mul]
+      exact le_mul_of_one_le_left (by positivity) hd
+    have ht : (R : ℝ)*m + (B : ℝ)*m + j + 1 ≤ ((R+B : ℝ)+j+1)*m := by
+      linarith only [le_mul_of_one_le_right (by positivity : 0 ≤ (j:ℝ)+1) hm']
+    apply le_of_mul_le_mul_left _ (Nat.cast_pos.mpr hm : (0 : ℝ) < m)
+    refine (mul_le_mul_of_nonneg_right hscale (conserved_nonneg _ _ _)).trans
+      (hstep.trans ?_)
+    exact (mul_le_mul (mul_le_mul_of_nonneg_left ht (by positivity : 0 ≤ (j:ℝ)+1))
+      (h m hm) (conserved_nonneg _ _ _) (by positivity)).trans_eq (by ring)
+
+end RedCard
+
+-- Cut
+/-!
+# The distribution at a forced draw horizon
+
+The remaining k cards of a uniformly shuffled deck are a sample without
+replacement. We describe their counts by falling factorials and verify
+the one-draw recursion. At fixed k the expectation converges to the
+corresponding binomial mixture as both initial counts grow together.
+-/
+
+noncomputable section
+namespace RedCard
+open Filter Finset
+open scoped Topology
+
+private def fall (n k : ℕ) : ℝ := n.descFactorial k
+
+private theorem fall_pos {n k : ℕ} (h : k ≤ n) : 0 < fall n k := by
+  unfold fall
+  exact_mod_cast Nat.descFactorial_pos.mpr h
+
+private theorem fall_zero {n k : ℕ} (h : n < k) : fall n k = 0 := by
+  unfold fall
+  exact_mod_cast Nat.descFactorial_eq_zero_iff_lt.mpr h
+
+private theorem fall_succ (n k : ℕ) :
+    ((n : ℝ) + 1 - k) * fall (n + 1) k = ((n : ℝ) + 1) * fall n k := by
+  rcases le_or_gt k (n + 1) with hk | hk
+  · have h := congrArg (Nat.cast : ℕ → ℝ) (Nat.succ_descFactorial n k)
+    rw [Nat.cast_mul, Nat.cast_sub hk, Nat.cast_mul, Nat.cast_add, Nat.cast_one] at h
+    exact h
+  · rw [fall_zero hk, fall_zero (show n < k by omega), mul_zero, mul_zero]
+
+private def cutWeight (k i r b : ℕ) : ℝ :=
+  (k.choose i : ℝ) * fall r i * fall b (k - i) / fall (r + b) k
+
+/-- Expected value of g on the deck remaining after drawing down to k cards.
+Only states with k ≤ r + b are used. -/
+def cut (g : ℕ → ℕ → ℝ) (k r b : ℕ) : ℝ :=
+  ∑ i ∈ range (k + 1), cutWeight k i r b * g i (k - i)
+
+theorem cut_eq (g : ℕ → ℕ → ℝ) (k r b : ℕ) (h : r + b = k) :
+    cut g k r b = g r b := by
+  subst k
+  unfold cut
+  rw [sum_eq_single_of_mem r (by rw [mem_range]; omega)]
+  · have hc := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right r b)
+    rw [Nat.add_sub_cancel_left] at hc
+    have hc' : ((r+b).choose r : ℝ) * (r.factorial : ℝ) * b.factorial =
+        ((r + b).factorial : ℝ) := by exact_mod_cast hc
+    unfold cutWeight fall
+    rw [Nat.add_sub_cancel_left, Nat.descFactorial_self, Nat.descFactorial_self,
+      Nat.descFactorial_self, hc', div_self (by positivity), one_mul]
+  · intro i _ hi
+    unfold cutWeight
+    rcases lt_or_gt_of_ne hi with hlt | hgt
+    · simp [fall_zero (show b < r + b - i by omega)]
+    · simp [fall_zero hgt]
+
+theorem cut_red (g : ℕ → ℕ → ℝ) (k r : ℕ) (h : k ≤ r) :
+    cut g k r 0 = g k 0 := by
+  unfold cut
+  rw [sum_eq_single_of_mem k (by simp)]
+  · have h0 : fall 0 0 = 1 := by simp [fall]
+    simp [cutWeight, h0, (fall_pos h).ne']
+  · intro i hi hne
+    rw [mem_range] at hi
+    simp [cutWeight, fall_zero (show 0 < k - i by omega)]
+
+theorem cut_black (g : ℕ → ℕ → ℝ) (k b : ℕ) (h : k ≤ b) :
+    cut g k 0 b = g 0 k := by
+  unfold cut
+  rw [sum_eq_single_of_mem 0 (by simp)]
+  · have h0 : fall 0 0 = 1 := by simp [fall]
+    simp [cutWeight, h0, (fall_pos h).ne']
+  · intro i _ hne
+    simp [cutWeight, fall_zero (Nat.pos_of_ne_zero hne)]
+
+private theorem change_denominator (t k y d e : ℝ) (hd : 0 < d) (he : 0 < e)
+    (h : (t - k) * d = t * e) : t * (y / d) = (t - k) * y / e := by
+  rw [← mul_div_assoc, div_eq_div_iff hd.ne' he.ne']
+  linear_combination -y * h
+
+private theorem cutWeight_step (k i r b : ℕ) (hi : i ≤ k) (h : k < r + 1 + (b + 1)) :
+    ((r : ℝ) + b + 2) * cutWeight k i (r + 1) (b + 1) =
+      ((r : ℝ) + 1) * cutWeight k i r (b + 1) +
+      ((b : ℝ) + 1) * cutWeight k i (r + 1) b := by
+  have ht := fall_succ (r + b + 1) k
+  rw [show ((r + b + 1 : ℕ) : ℝ) + 1 = (r : ℝ) + b + 2 by push_cast; ring] at ht
+  have hr := fall_succ r i
+  have hb := fall_succ b (k - i)
+  rw [Nat.cast_sub hi] at hb
+  unfold cutWeight
+  rw [show r + 1 + (b + 1) = r + b + 1 + 1 by omega,
+      show r + 1 + b = r + b + 1 by omega, ← Nat.add_assoc r b 1,
+      change_denominator _ _ _ _ _ (fall_pos (by omega)) (fall_pos (by omega)) ht,
+      ← mul_div_assoc, ← mul_div_assoc, ← add_div]
+  congr 1
+  linear_combination (k.choose i : ℝ) * fall (b + 1) (k - i) * hr +
+    (k.choose i : ℝ) * fall (r + 1) i * hb
+
+theorem cut_step (g : ℕ → ℕ → ℝ) (k r b : ℕ) (h : k < r + 1 + (b + 1)) :
+    cut g k (r + 1) (b + 1) =
+      drawAverage r b (cut g k r (b + 1)) (cut g k (r + 1) b) := by
+  unfold cut drawAverage
+  rw [eq_div_iff (by positivity), mul_comm, mul_sum, mul_sum, mul_sum, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro i hi
+  rw [mem_range] at hi
+  linear_combination g i (k - i) * cutWeight_step k i r b (by omega) h
+
+private theorem scaled_fall_limit (R i : ℕ) (hR : 0 < R) :
+    Tendsto (fun m : ℕ => fall (R * m) i / (m : ℝ) ^ i)
+      atTop (𝓝 ((R : ℝ) ^ i)) := by
+  induction i with
+  | zero => simp [fall]
+  | succ i ih =>
+    have hi : Tendsto (fun m : ℕ => (R : ℝ) - i / (m : ℝ)) atTop (𝓝 (R : ℝ)) := by
+      have h := (tendsto_natCast_atTop_atTop (R := ℝ)).const_div_atTop i
+      simpa only [sub_zero] using (tendsto_const_nhds (x := (R : ℝ))).sub h
+    rw [pow_succ]
+    apply (ih.mul hi).congr'
+    filter_upwards [eventually_gt_atTop i] with m hm
+    have hm' : 0 < (m : ℝ) := by exact_mod_cast (show 0 < m by omega)
+    have hle : i ≤ R * m := hm.le.trans (Nat.le_mul_of_pos_left _ hR)
+    simp only [fall, Nat.descFactorial_succ, Nat.cast_mul, Nat.cast_sub hle, pow_succ]
+    field_simp
+
+private theorem cutWeight_limit (k i R B : ℕ) (hi : i ≤ k) (hB : 0 < B) (hR : B < R) :
+    Tendsto (fun m : ℕ => cutWeight k i (R * m) (B * m)) atTop
+      (𝓝 ((k.choose i : ℝ) * (R : ℝ) ^ i * (B : ℝ) ^ (k - i) / ((R + B : ℝ) ^ k))) := by
+  have hr := scaled_fall_limit R i (hB.trans hR)
+  have hb := scaled_fall_limit B (k - i) hB
+  have ht := scaled_fall_limit (R + B) k (by omega)
+  rw [Nat.cast_add] at ht
+  have hn := ((tendsto_const_nhds (x := (k.choose i : ℝ))).mul hr).mul hb
+  apply (hn.div ht (by positivity)).congr'
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with m hm
+  have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
+  have hpow : (m : ℝ) ^ k = (m : ℝ) ^ i * (m : ℝ) ^ (k - i) := by
+    rw [← pow_add, Nat.add_sub_of_le hi]
+  unfold cutWeight
+  rw [← Nat.add_mul]
+  simp only [Pi.div_apply]
+  rw [show (k.choose i : ℝ) * (fall (R * m) i / (m : ℝ) ^ i) *
+      (fall (B * m) (k - i) / (m : ℝ) ^ (k - i)) =
+      (k.choose i : ℝ) * fall (R * m) i * fall (B * m) (k - i) / (m : ℝ) ^ k by
+      rw [hpow, mul_div_mul_comm, mul_div_assoc]]
+  exact div_div_div_cancel_right₀ (by positivity) _ _
+
+/-- The expected test function on k independent cards with red probability
+R/(R+B) and black probability B/(R+B). -/
+def independentCut (g : ℕ → ℕ → ℝ) (k R B : ℕ) : ℝ :=
+  ∑ i ∈ range (k + 1), (k.choose i : ℝ) * (R : ℝ) ^ i * (B : ℝ) ^ (k - i) /
+    ((R + B : ℝ) ^ k) * g i (k - i)
+
+theorem cut_tendsto (g : ℕ → ℕ → ℝ) (k R B : ℕ) (hB : 0 < B) (hR : B < R) :
+    Tendsto (fun m : ℕ => cut g k (R * m) (B * m)) atTop (𝓝 (independentCut g k R B)) := by
+  unfold cut independentCut
+  apply tendsto_finsetSum
+  intro i hi
+  rw [mem_range] at hi
+  exact (cutWeight_limit k i R B (by omega) hB hR).mul tendsto_const_nhds
+
+theorem cut_limit (g : ℕ → ℕ → ℝ) (k R B : ℕ) (hB : 0 < B) (hR : B < R) :
+    ∃ v : ℝ, Tendsto (fun m : ℕ => cut g k (R * m) (B * m)) atTop (𝓝 v) :=
+  ⟨independentCut g k R B, cut_tendsto g k R B hB hR⟩
+
+end RedCard
+
+end
+
+-- CutSupport
+/-!
+# Support bounds for the forced draw horizon
+
+An order-j moment of the surplus is bounded in absolute value by the jth
+power of the number of cards. On a deck with nonnegative black surplus,
+the cost of forcing draws down to k cards can therefore be bounded by an
+even conserved quantity divided by k.
+-/
+
+noncomputable section
+namespace RedCard
+
+/-- Raw moment of the surplus at the optimal stop. For a biased deck this
+is the moment of profit after subtracting the sure payoff from finishing. -/
+def atOrder (j r b : ℕ) : ℝ := stopped (fun u v => ((v : ℝ) - u)^j) r b
+
+private lemma average_abs {u v C : ℝ} (r b : ℕ) (hu : |u| ≤ C) (hv : |v| ≤ C) :
+    |drawAverage r b u v| ≤ C := by
+  unfold drawAverage
+  have ht : 0 < (r : ℝ) + b + 2 := by positivity
+  rw [abs_div, abs_of_pos ht, div_le_iff₀ ht]
+  apply (abs_add_le ..).trans
+  rw [abs_mul, abs_mul, abs_of_pos (by positivity : 0 < (r : ℝ)+1),
+    abs_of_pos (by positivity : 0 < (b : ℝ)+1)]
+  exact (add_le_add (mul_le_mul_of_nonneg_left hu (by positivity : 0 ≤ (r : ℝ)+1))
+    (mul_le_mul_of_nonneg_left hv (by positivity : 0 ≤ (b : ℝ)+1))).trans_eq (by ring)
+
+private lemma immediate_abs (j r b : ℕ) : |((b : ℝ)-r)^j| ≤ (r+b : ℝ)^j := by
+  rw [abs_pow]
+  apply pow_le_pow_left₀ (abs_nonneg _)
+  rw [abs_le]
+  constructor <;> linarith [Nat.cast_nonneg (α := ℝ) r, Nat.cast_nonneg (α := ℝ) b]
+
+/-- Every possible terminal surplus lies between minus and plus the number
+of cards present at the start of play. -/
+theorem order_abs (j r b : ℕ) : |atOrder j r b| ≤ (r+b : ℝ)^j := by
+  unfold atOrder
+  induction r generalizing b with
+  | zero =>
+    rw [stopped]
+    exact immediate_abs j 0 b
+  | succ r ih =>
+    induction b with
+    | zero =>
+      rw [stopped]
+      exact (immediate_abs j 0 0).trans
+        (pow_le_pow_left₀ (by positivity) (by push_cast; linarith [Nat.cast_nonneg (α := ℝ) r]) _)
+    | succ b hb =>
+      rw [stopped]
+      split
+      · apply average_abs
+        · exact (ih (b+1)).trans
+            (pow_le_pow_left₀ (by positivity) (by push_cast; linarith) _)
+        · exact hb.trans (pow_le_pow_left₀ (by positivity) (by push_cast; linarith) _)
+      · exact immediate_abs j (r+1) (b+1)
+
+/-- After the forced draws there are only k cards from which to form
+the terminal surplus. -/
+theorem cut_abs (j k r b : ℕ) (h : k ≤ r+b) :
+    |cut (atOrder j) k r b| ≤ (k : ℝ)^j := by
+  induction r generalizing b with
+  | zero =>
+    rw [cut_black _ _ _ (by omega)]
+    simpa using order_abs j 0 k
+  | succ r ih =>
+    induction b with
+    | zero =>
+      rw [cut_red _ _ _ (by omega)]
+      simpa using order_abs j k 0
+    | succ b hb =>
+      rcases h.eq_or_lt with he | hl
+      · rw [cut_eq _ _ _ _ he.symm]
+        have he' := order_abs j (r+1) (b+1)
+        rw [← Nat.cast_add, he.symm] at he'
+        exact he'
+      · rw [cut_step _ _ _ _ hl]
+        exact average_abs r b (ih _ (by omega)) (hb (by omega))
+
+/-- The extra factor k is absorbed by the available deck size. The
+conserved upper bound can then be averaged back to the initial deck. -/
+theorem early_gap (j k r b : ℕ) (hk : k ≤ r+b) (he : r ≤ b) :
+    (k : ℝ) * |atOrder j r b - cut (atOrder j) k r b| ≤
+      2 * conserved (2*(j+1)) r b := by
+  have ht : (k : ℝ) ≤ r + (b : ℝ) := by exact_mod_cast hk
+  have hc := (cut_abs j k r b hk).trans (pow_le_pow_left₀ (by positivity) ht j)
+  have hg := (abs_sub _ _).trans (add_le_add (order_abs j r b) hc)
+  calc
+    _ ≤ (r+b : ℝ) * ((r+b : ℝ)^j + (r+b : ℝ)^j) :=
+      mul_le_mul ht hg (abs_nonneg _) (by positivity)
+    _ = 2 * (r+b : ℝ)^(j+1) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (conserved_tail j r b he) (by norm_num)
+
+end RedCard
+
+end
+
+-- CutLimit
+/-! A general approximation lemma. The triangular array f k m has
+a limit v k as m grows at fixed k. If |u m - f k m| is eventually
+bounded by C/k for each k, both limits exist and agree. -/
+namespace RedCard
+open Filter Topology
+
+theorem limit_from_cuts (u v : ℕ → ℝ) (f : ℕ → ℕ → ℝ) (C : ℝ)
+    (h : ∀ k : ℕ, 1 ≤ k → ∀ᶠ m in atTop, |u m - f k m| ≤ C / k)
+    (hlim : ∀ k : ℕ, Tendsto (f k) atTop (𝓝 (v k))) :
+    ∃ L : ℝ, Tendsto u atTop (𝓝 L) ∧ Tendsto v atTop (𝓝 L) ∧
+        ∀ k : ℕ, 1 ≤ k → |L - v k| ≤ C / k := by
+  have ht : Tendsto (fun k : ℕ => C / (k:ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hu : CauchySeq u := by
+    rw [Metric.cauchySeq_iff]
+    intro ε hε
+    obtain ⟨k,hk,hk'⟩ := ((eventually_ge_atTop (1:ℕ)).and
+      (ht.eventually (gt_mem_nhds (show (0:ℝ) < ε/4 by positivity)))).exists
+    obtain ⟨N,hN⟩ := eventually_atTop.1 (h k hk)
+    obtain ⟨M,hM⟩ := Metric.cauchySeq_iff.mp (hlim k).cauchySeq (ε/2) (by positivity)
+    refine ⟨max N M, ?_⟩
+    intro m hm n hn
+    have h₁ := hN m (by omega)
+    have h₂ := hN n (by omega)
+    have h₃ := hM m (by omega) n (by omega)
+    rw [← Real.dist_eq] at h₁ h₂
+    change C/(k:ℝ) < ε/4 at hk'
+    linarith only [h₁,h₂,h₃,hk',dist_triangle (u m) (f k m) (u n),
+      dist_triangle (f k m) (f k n) (u n),dist_comm (u n) (f k n)]
+  obtain ⟨L,hL⟩ := cauchySeq_tendsto_of_complete hu
+  have he (k : ℕ) (hk : 1 ≤ k) : |L-v k| ≤ C / k :=
+    le_of_tendsto (hL.sub (hlim k)).abs (h k hk)
+  refine ⟨L,hL,?_,he⟩
+  apply tendsto_of_tendsto_of_dist (tendsto_const_nhds (x := L))
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht
+  · exact Eventually.of_forall fun _ => dist_nonneg
+  filter_upwards [eventually_ge_atTop 1] with k hk
+  rw [Real.dist_eq]
+  exact he k hk
+
+end RedCard
+
+-- CutComparison
+/-!
+# Removing the forced horizon on a biased deck
+
+Whenever reds outnumber blacks the player must continue. In that region
+the two expected values obey the same averaging rule. The even conserved
+function propagates the comparison from the first nonnegative surplus.
+-/
+
+namespace RedCard
+open Filter Topology
+
+private theorem average_cut_gap (k r b : ℕ) {u v w u' v' w' : ℝ}
+    (hu : (k : ℝ) * |u - v| ≤ 2 * w) (hv : (k : ℝ) * |u' - v'| ≤ 2 * w') :
+    (k : ℝ) * |drawAverage r b u u' - drawAverage r b v v'| ≤
+      2 * drawAverage r b w w' := by
+  have ht : 0 < (r : ℝ) + b + 2 := by positivity
+  have hr : 0 < (r : ℝ) + 1 := by positivity
+  have hb : 0 < (b : ℝ) + 1 := by positivity
+  have he : drawAverage r b u u' - drawAverage r b v v' =
+      drawAverage r b (u - v) (u' - v') := by unfold drawAverage; ring
+  rw [he]
+  unfold drawAverage
+  rw [abs_div, abs_of_pos ht, ← mul_div_assoc, ← mul_div_assoc]
+  apply div_le_div_of_nonneg_right _ ht.le
+  apply (mul_le_mul_of_nonneg_left (abs_add_le ..) (Nat.cast_nonneg k)).trans
+  rw [abs_mul, abs_mul, abs_of_pos hr, abs_of_pos hb]
+  linear_combination ((r : ℝ) + 1) * hu + ((b : ℝ) + 1) * hv
+
+private theorem atOrder_continue (j r b : ℕ) (h : b < r) :
+    atOrder j (r + 1) (b + 1) =
+      drawAverage r b (atOrder j r (b + 1)) (atOrder j (r + 1) b) := by
+  have hc : (b : ℝ) - r < V (r + 1) (b + 1) :=
+    (sub_neg.mpr (Nat.cast_lt.mpr h)).trans_le (V_nonneg _ _)
+  unfold atOrder
+  rw [stopped, if_pos hc]
+
+private theorem atOrder_red (j r : ℕ) : atOrder j r 0 = ((0 : ℝ) ^ j) := by
+  cases r <;> simp [atOrder, stopped]
+
+/-- Comparison with forced draws down to k cards. The right side is
+uniformly bounded in deck size along every fixed red-majority ray. -/
+theorem order_cut_gap (j k r b : ℕ) (hk : k ≤ r + b) :
+    (k : ℝ) * |atOrder j r b - cut (atOrder j) k r b| ≤
+      2 * conserved (2 * (j + 1)) r b := by
+  induction r generalizing b with
+  | zero => exact early_gap j k 0 b hk (Nat.zero_le _)
+  | succ r ih =>
+    induction b with
+    | zero =>
+      rw [cut_red _ _ _ (by omega), atOrder_red, atOrder_red, sub_self, abs_zero, mul_zero]
+      exact mul_nonneg (by norm_num) (conserved_nonneg _ _ _)
+    | succ b jh =>
+      rcases le_or_gt r b with hrb | hbr
+      · exact early_gap j k _ _ hk (Nat.succ_le_succ hrb)
+      rcases hk.eq_or_lt with he | hl
+      · rw [cut_eq _ _ _ _ he.symm, sub_self, abs_zero, mul_zero]
+        exact mul_nonneg (by norm_num) (conserved_nonneg _ _ _)
+      rw [atOrder_continue j r b hbr, cut_step _ _ _ _ hl, conserved_harmonic]
+      exact average_cut_gap k r b (ih _ (by omega)) (jh (by omega))
+
+/-- The finite-deck order-j moment and the binomial mixtures converge to
+the same limit. The second limit comes with a truncation estimate. -/
+theorem biased_raw_bound (j R B : ℕ) (hB : 0 < B) (hR : B < R) :
+    ∃ L C : ℝ, 0 < C ∧
+      Tendsto (fun m : ℕ => atOrder j (R * m) (B * m)) atTop (𝓝 L) ∧
+      Tendsto (fun k : ℕ => independentCut (atOrder j) k R B) atTop (𝓝 L) ∧
+      ∀ k : ℕ, 1 ≤ k → |L - independentCut (atOrder j) k R B| ≤ C / k := by
+  obtain ⟨C, hC, h⟩ := conserved_bias (2 * (j + 1)) R B hB hR
+  have hcut (k : ℕ) (hk : 1 ≤ k) :
+      ∀ᶠ m : ℕ in atTop, |atOrder j (R * m) (B * m) -
+        cut (atOrder j) k (R * m) (B * m)| ≤ (2 * C) / k := by
+    filter_upwards [eventually_ge_atTop k] with m hm
+    have hkm : k ≤ R * m + B * m :=
+      hm.trans ((Nat.le_mul_of_pos_left m (hB.trans hR)).trans (Nat.le_add_right _ _))
+    rw [le_div_iff₀ (by positivity), mul_comm]
+    exact (order_cut_gap j k _ _ hkm).trans
+      (mul_le_mul_of_nonneg_left (h m (hk.trans hm)) (by norm_num))
+  obtain ⟨L, hL⟩ := limit_from_cuts
+    (fun m => atOrder j (R * m) (B * m)) (fun k => independentCut (atOrder j) k R B)
+    (fun k m => cut (atOrder j) k (R * m) (B * m)) (2 * C) hcut
+    (fun k => cut_tendsto (atOrder j) k R B hB hR)
+  exact ⟨L, 2 * C, by positivity, hL⟩
+
+theorem biased_raw (j R B : ℕ) (hB : 0 < B) (hR : B < R) :
+    ∃ L : ℝ, Tendsto (fun m : ℕ => atOrder j (R * m) (B * m)) atTop (𝓝 L) ∧
+      Tendsto (fun k : ℕ => independentCut (atOrder j) k R B) atTop (𝓝 L) := by
+  obtain ⟨L, _, _, h₁, h₂, _⟩ := biased_raw_bound j R B hB hR
+  exact ⟨L, h₁, h₂⟩
+
+end RedCard
+
+-- PositiveVariance
+/-!
+# Nondegeneracy and standardization for a strict red majority
+
+The payout is the initial red surplus plus the final black surplus. Centering
+cancels the deterministic shift. Two linear lower bounds on the expected
+squared error give a strictly positive variance bound for each fixed ratio
+with more red cards than black cards.
+-/
+noncomputable section
+namespace RedCard
+open Filter Real Topology
+
+/-- Raw moment of the black surplus at the optimal stop. -/
+def surplusMoment (j r b : ℕ) : ℝ :=
+  stopped (fun u v => ((v:ℝ)-u)^j) r b
+
+/-- The standardized moment of the actual payout for any initial deck.
+A red draw pays one, a black draw costs one, and ties stop play. -/
+def stdPayoff (j r b : ℕ) : ℝ :=
+  let μ := payoffExpectation r b (fun v => v)
+  let variance := payoffExpectation r b (fun u => (u - μ)^2)
+  payoffExpectation r b (fun u => ((u - μ) / √variance)^j)
+
+/-- The two formulations coincide for a balanced deck. -/
+theorem stdPayoff_diag (j m : ℕ) : stdPayoff j m m = stdMoment j m := rfl
+
+theorem surplusMoment_mean (r b : ℕ) : surplusMoment 1 r b = V r b := by
+  simp only [surplusMoment, pow_one, stopped_mean]
+
+/-- Subtracting the initial red surplus from the total payout leaves exactly
+the black surplus at the stopping time. -/
+theorem payoff_shift_moment (j r b : ℕ) :
+    payoffExpectation r b (fun u => (u - ((r:ℝ)-b))^j) = surplusMoment j r b := by
+  rw [payoff_eq_stopped]
+  simp only [surplusMoment, add_sub_cancel_left]
+
+theorem payoff_variance_surplus (r b : ℕ) :
+    payoffExpectation r b (fun u => (u - payoffExpectation r b (fun v => v))^2) =
+      surplusMoment 2 r b - (surplusMoment 1 r b)^2 := by
+  rw [payoff_mean, payoff_eq_stopped, surplusMoment_mean]
+  simp only [game, add_sub_add_left_eq_sub, stopped_centered, surplusMoment]
+  ring
+
+/-- A deterministic shift has no effect after centering. -/
+theorem stdPayoff_eq (j r b : ℕ) :
+    stdPayoff j r b = standardize (fun i => surplusMoment i r b) j := by
+  let μ := payoffExpectation r b (fun v => v)
+  let σ := √(payoffExpectation r b (fun u => (u - μ)^2))
+  have hσ : σ = √(surplusMoment 2 r b - (surplusMoment 1 r b)^2) := by
+    unfold σ μ
+    rw [payoff_variance_surplus]
+  have hid (u : ℝ) : ((u - μ) / σ)^j =
+      (u - ((r:ℝ)-b) - surplusMoment 1 r b)^j / σ^j := by
+    unfold μ
+    rw [div_pow, payoff_mean, surplusMoment_mean, game, sub_add_eq_sub_sub]
+  change payoffExpectation r b (fun u => ((u - μ) / σ)^j) = _
+  simp_rw [hid]
+  rw [payoffExpectation_div r b (fun u => (u - ((r:ℝ)-b) - surplusMoment 1 r b)^j),
+      payoffExpectation_centered r b (fun u => u - ((r:ℝ)-b)), hσ]
+  simp only [payoff_shift_moment, standardize]
+
+/-- At a stop with both colours present there is at least one more black
+card than red. At equality the red child alone guarantees a positive value. -/
+private theorem black_excess {r b : ℕ}
+    (h : ¬ (b:ℝ)-r < V (r+1) (b+1)) : r < b := by
+  have hle := le_of_not_gt h
+  have hbr : (r:ℝ) ≤ b := by linarith [V_nonneg (r+1) (b+1)]
+  have hc := V_payoff r (b+1)
+  push_cast at hc
+  have hp : 0 < V r (b+1) := by linarith
+  have hp' : 0 < V (r+1) (b+1) := by
+    rw [V]
+    exact lt_max_of_lt_right (div_pos (add_pos_of_pos_of_nonneg (by positivity)
+      (mul_nonneg (by positivity) (V_nonneg _ _))) (by positivity))
+  exact_mod_cast (show (r:ℝ) < b by linarith)
+
+/-- A bound of the form (A r + B b) / (r+b) is preserved by a draw.
+Clearing denominators makes the statement valid at the empty deck too. -/
+private theorem affine_lower (g : ℕ → ℕ → ℝ) (A B : ℝ)
+    (hred : A ≤ g 0 0)
+    (hstop : ∀ r b : ℕ, r < b → A*r + B*b ≤ ((r:ℝ)+b) * g r b) (r b : ℕ) :
+    A*r + B*b ≤ ((r:ℝ)+b) * stopped g r b := by
+  induction r generalizing b with
+  | zero =>
+    rw [stopped]
+    cases b with
+    | zero => simp
+    | succ b => exact hstop 0 _ (by omega)
+  | succ r ih =>
+    induction b with
+    | zero =>
+      rw [stopped]
+      simp only [Nat.cast_zero, mul_zero, add_zero]
+      rw [mul_comm A]
+      exact mul_le_mul_of_nonneg_left hred (by positivity)
+    | succ b jh =>
+      rw [stopped]
+      split
+      next h =>
+        have hr := ih (b+1)
+        unfold drawAverage
+        push_cast at hr jh ⊢
+        rw [show (r:ℝ)+1+(b+1) = r+b+2 by ring, mul_div_cancel₀ _ (by positivity)]
+        apply le_of_mul_le_mul_left _ (show 0 < (r:ℝ)+b+1 by positivity)
+        linear_combination ((r:ℝ)+1)*hr + ((b:ℝ)+1)*jh
+      next h => exact hstop _ _ (Nat.succ_lt_succ (black_excess h))
+
+/-- If the centre is low, a positive surplus costs at least a quarter.
+If the centre is high, a zero surplus costs at least a quarter. -/
+private theorem squared_error_lower (μ : ℝ) (r b : ℕ) :
+    min ((r:ℝ)-b) b ≤ 4*((r:ℝ)+b) * stopped (fun i j => ((j:ℝ)-i-μ)^2) r b := by
+  let g (i j : ℕ) := ((j:ℝ)-i-μ)^2
+  rcases le_total μ (1/2) with hμ | hμ
+  · have hs : ∀ i j : ℕ, i < j → (0:ℝ)*i + (1/4:ℝ)*j ≤ ((i:ℝ)+j)*g i j := by
+      intro i j hij
+      have hh : (i:ℝ) + 1 ≤ j := by exact_mod_cast (show i + 1 ≤ j by omega)
+      have hd : 1/2 ≤ (j:ℝ) - i - μ := by linarith
+      have hg : 1/4 ≤ g i j := by unfold g; nlinarith
+      linarith only [Nat.cast_nonneg (α := ℝ) i,
+        mul_le_mul_of_nonneg_left hg (show 0 ≤ (i:ℝ)+j by positivity)]
+    apply (min_le_right ((r:ℝ)-b) b).trans
+    have hl := affine_lower g 0 (1/4) (by unfold g; positivity) hs r b
+    change (b:ℝ) ≤ 4*((r:ℝ)+b) * stopped g r b
+    linarith
+  · have hs : ∀ i j : ℕ, i < j → (1/4:ℝ)*i + (-1/4:ℝ)*j ≤ ((i:ℝ)+j)*g i j := by
+      intro i j hij
+      have hh : (i:ℝ) < j := by exact_mod_cast hij
+      exact le_trans (by linarith : (1/4:ℝ)*i + (-1/4:ℝ)*j ≤ 0)
+        (by unfold g; positivity)
+    have hr : 1/4 ≤ g 0 0 := by
+      simp only [g, Nat.cast_zero]
+      nlinarith
+    apply (min_le_left ((r:ℝ)-b) b).trans
+    have hl := affine_lower g (1/4) (-1/4) hr hs r b
+    change (r:ℝ)-b ≤ 4*((r:ℝ)+b) * stopped g r b
+    linarith
+
+/-- A finite-deck lower bound depending only on the ratio of the two counts. -/
+theorem surplus_variance_lower (r b : ℕ) :
+    min ((r:ℝ)-b) b ≤ 4*((r:ℝ)+b) * (surplusMoment 2 r b - (surplusMoment 1 r b)^2) := by
+  have hh := squared_error_lower (V r b) r b
+  rw [stopped_centered] at hh
+  rw [surplusMoment_mean, surplusMoment]
+  convert! hh using 1
+  ring
+
+/-- A limiting raw moment sequence for a fixed strict red majority always
+has strictly positive variance, so its standardized moments are defined. -/
+theorem surplus_variance (R B : ℕ) (hB : 0 < B) (hR : B < R) (u : ℕ → ℝ)
+    (h : ∀ j, Tendsto (fun m : ℕ => surplusMoment j (R*m) (B*m)) atTop (𝓝 (u j))) :
+    0 < u 2 - (u 1)^2 := by
+  have hlim := ((h 2).sub ((h 1).pow 2)).const_mul (4*((R:ℝ)+B))
+  have hc : 0 < min ((R:ℝ)-B) B :=
+    lt_min (sub_pos.mpr (Nat.cast_lt.mpr hR)) (Nat.cast_pos.mpr hB)
+  apply pos_of_mul_pos_right (a := 4*((R:ℝ)+B)) _ (by positivity)
+  apply lt_of_lt_of_le hc
+  apply ge_of_tendsto hlim
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with m hm
+  have hm0 : 0 < (m:ℝ) := by positivity
+  apply le_of_mul_le_mul_right _ hm0
+  have hs := surplus_variance_lower (R*m) (B*m)
+  push_cast at hs
+  calc
+    _ ≤ min ((R:ℝ)*m - (B:ℝ)*m) ((B:ℝ)*m) := by
+      rw [← sub_mul]
+      exact le_min (mul_le_mul_of_nonneg_right (min_le_left _ _) hm0.le)
+        (mul_le_mul_of_nonneg_right (min_le_right _ _) hm0.le)
+    _ ≤ _ := hs.trans (by ring_nf; exact le_rfl)
+
+/-- For a fixed red majority, convergence of surplus moments gives
+convergence of standardized moments of the original total payout. -/
+theorem surplus_std_limit (R B : ℕ) (hB : 0 < B) (hR : B < R) (u : ℕ → ℝ)
+    (h : ∀ i, Tendsto (fun m : ℕ => surplusMoment i (R*m) (B*m)) atTop (𝓝 (u i)))
+    (j : ℕ) :
+    Tendsto (fun m : ℕ => stdPayoff j (R*m) (B*m)) atTop (𝓝 (standardize u j)) := by
+  simp_rw [stdPayoff_eq]
+  exact tendsto_standardize (fun m i => surplusMoment i (R*m) (B*m)) u h
+    (surplus_variance R B hB hR u h) j
+
+end RedCard
+
+end
+
+-- HigherMoments
+/-!
+# Voepel Problem 3.1
+
+The negative and positive counts in Voepel's order are k₁m and k₂m.
+Our functions take the positive count first. A single sequence of
+constants describes all fixed standardized moments for each pair of
+multipliers. The theorem supplies an independent specification of that
+sequence in each case.
+-/
+noncomputable section
+namespace RedCard
+open Filter Real Topology
+
+/-- At fixed negative and positive multipliers, take the expectation
+over the binomial distribution of k independent colours. The function
+inside the mixture is the exact raw surplus moment of that small urn. -/
+def prefixMoment (k₁ k₂ j k : ℕ) : ℝ :=
+  independentCut (atOrder j) k k₂ k₁
+
+/-- Every standardized moment of the original payout has a limit.
+For equal counts the constants come from two recurrences. In the strict
+case they are the limits of explicit finite binomial mixtures.
+The third argument of stdPayoff is the negative count. -/
+theorem voepel_3_1 (k₁ k₂ : ℕ) (hk : 1 ≤ k₁) (hle : k₁ ≤ k₂) :
+    ∃ u : ℕ → ℝ, 0 < u 2 - (u 1)^2 ∧
+      (k₁ = k₂ → ∃ a : ℝ, IsContact a ∧ u = limitingRaw a) ∧
+      (k₁ < k₂ → ∀ i : ℕ, Tendsto (prefixMoment k₁ k₂ i) atTop (𝓝 (u i))) ∧
+      ∀ j : ℕ, Tendsto (fun m : ℕ => stdPayoff j (k₂*m) (k₁*m)) atTop
+        (𝓝 (standardize u j)) := by
+  rcases hle.eq_or_lt with he|hs
+  · subst k₂
+    obtain ⟨a,ha,_,h⟩ := voepel_balanced
+    refine ⟨limitingRaw a,limitingRaw_variance ha,fun _ => ⟨a,ha,rfl⟩,
+      fun hlt => (Nat.lt_irrefl _ hlt).elim,?_⟩
+    intro j
+    have hm : Tendsto (fun m : ℕ => k₁*m) atTop atTop :=
+      tendsto_atTop_mono (fun m => Nat.le_mul_of_pos_left m hk) tendsto_id
+    exact (h j).comp hm
+  · choose u hu hv using (fun j => biased_raw j k₂ k₁ hk hs)
+    exact ⟨u,surplus_variance k₂ k₁ hk hs u hu,fun he => (hs.ne he).elim,
+      fun _ => hv,surplus_std_limit k₂ k₁ hk hs u hu⟩
+
+end RedCard
+
+end
+
+-- Consequences
+/-! Two consequences of the moment limits.
+The variance remains bounded for a fixed strict red majority.
+The balanced limiting third standardized moment is strictly positive.
+-/
+noncomputable section
+namespace RedCard
+open Filter Real Topology
+
+/-- At every fixed strict red majority the variance of the actual
+winnings tends to a finite positive constant. Its value is also
+the limit of the variances from the independent-colour mixtures. -/
+theorem majority_variance (k₁ k₂ : ℕ) (hk : 1 ≤ k₁) (hs : k₁ < k₂) :
+    ∃ v : ℝ, 0 < v ∧
+      Tendsto (fun m : ℕ =>
+        let μ := payoffExpectation (k₂*m) (k₁*m) (fun u => u)
+        payoffExpectation (k₂*m) (k₁*m) (fun u => (u - μ)^2)) atTop (𝓝 v) ∧
+      Tendsto (fun k : ℕ => prefixMoment k₁ k₂ 2 k - (prefixMoment k₁ k₂ 1 k)^2)
+        atTop (𝓝 v) := by
+  choose u hu hv using (fun j => biased_raw j k₂ k₁ hk hs)
+  refine ⟨_, surplus_variance k₂ k₁ hk hs u hu, ?_, (hv 2).sub ((hv 1).pow 2)⟩
+  simp only [payoff_variance_surplus]
+  exact (hu 2).sub ((hu 1).pow 2)
+
+private theorem third_formula {a : ℝ} (ha : IsContact a) :
+    standardize (limitingRaw a) 3 =
+      (1-a^2) * √(π/2) * (a^2*(a^2-1/2)-varianceRate a) /
+        (√(varianceRate a/2))^3 := by
+  have ha0 := ha.1
+  have h3 : limitingRaw a 3 = a^2*(1-a^2)*√(π/2)/2 := by
+    norm_num [limitingRaw, initialCoef, contactCoef]
+    field_simp
+    ring
+  have h1 : limitingRaw a 1 = (1-a^2)*√(π/2) := by
+    norm_num [limitingRaw, initialCoef, contactCoef]
+  have h2 : limitingRaw a 2 = a^2*(1-a^2) := by
+    norm_num [limitingRaw, initialCoef, contactCoef]
+  have hsq := Real.sq_sqrt (by positivity : 0 ≤ π/2)
+  have he : limitingRaw a 2 - (limitingRaw a 1)^2 = varianceRate a / 2 := by
+    rw [h1,h2,mul_pow,hsq,varianceRate]
+    ring
+  rw [standardize, he]
+  congr 1
+  norm_num [Finset.sum_range_succ, Nat.choose, h1, h2, h3,
+    show limitingRaw a 0 = 1 from rfl, varianceRate]
+  rw [← Real.sqrt_div (by positivity : 0 ≤ π)]
+  linear_combination 2 * (1-a^2)^3 * √(π/2) * hsq
+
+/-- The balanced skewness converges to a number in (0.0369, 0.0371).
+In particular its limit differs from the Gaussian third moment. -/
+theorem balanced_skewness :
+    ∃ s : ℝ, 0.0369 < s ∧ s < 0.0371 ∧
+      Tendsto (fun m : ℕ => stdPayoff 3 m m) atTop (𝓝 s) := by
+  obtain ⟨a,ha,_,h⟩ := voepel_balanced
+  refine ⟨_, ?_, ?_, h 3⟩
+  all_goals rw [third_formula ha]
+  all_goals
+    obtain ⟨hl,hu⟩ := contact_interval ha
+    obtain ⟨vl,vu⟩ := variance_digits ha
+    have al : 0.7054706 ≤ a^2 := by nlinarith
+    have au : a^2 ≤ 0.7054724 := by nlinarith [ha.1]
+    have sl : 1.25331 ≤ √(π/2) := by
+      apply Real.le_sqrt_of_sq_le
+      linarith [Real.pi_gt_d6]
+    have su : √(π/2) ≤ 1.25332 := by
+      apply Real.sqrt_le_iff.mpr
+      exact ⟨by norm_num, by linarith [Real.pi_lt_d6]⟩
+    have dl : 0.26743 ≤ √(varianceRate a / 2) := by
+      apply Real.le_sqrt_of_sq_le
+      linarith
+    have du : √(varianceRate a / 2) ≤ 0.267433 := by
+      apply Real.sqrt_le_iff.mpr
+      exact ⟨by norm_num, by linarith⟩
+    have dp : 0 < (√(varianceRate a / 2))^3 :=
+      pow_pos (by linarith) _
+  · rw [lt_div_iff₀ dp]
+    have am : 0.144953 ≤ a^2 * (a^2-1/2) := by
+      nlinarith only [al, sq_nonneg (a^2 - 0.7054706)]
+    have ml := mul_le_mul (show 0.2945276 ≤ 1-a^2 by linarith) sl
+      (by norm_num) (by linarith)
+    have hm := mul_le_mul ml
+      (show 0.001913 ≤ a^2*(a^2-1/2)-varianceRate a by linarith)
+      (by norm_num) (mul_nonneg (by linarith) (Real.sqrt_nonneg _))
+    linarith only [hm, pow_le_pow_left₀ (Real.sqrt_nonneg _) du 3]
+  · rw [div_lt_iff₀ dp]
+    have bm : a^2 * (a^2-1/2) ≤ 0.144956 := by
+      nlinarith only [mul_nonneg (sq_nonneg a) (sub_nonneg.mpr au), al, au]
+    have mu := mul_le_mul (show 1-a^2 ≤ 0.2945294 by linarith) su
+      (Real.sqrt_nonneg _) (by norm_num)
+    have hn := mul_le_mul_of_nonneg_left
+      (show a^2*(a^2-1/2)-varianceRate a ≤ 0.001918 by linarith)
+      (mul_nonneg (show 0 ≤ 1-a^2 by linarith) (Real.sqrt_nonneg (π/2)))
+    linarith only [hn, mu, pow_le_pow_left₀ (by norm_num) dl 3]
+
+end RedCard
+
+end
+
 -- RedCard
 /-! Entry point. Complete statement using the public recurrence. -/
 namespace RedCard
@@ -3606,3 +5152,34 @@ end RedCard
 #print axioms RedCard.variance_limit
 #print axioms RedCard.voepel_3_2
 #print axioms RedCard.voepel_formula
+#print RedCard.stdPayoff
+#print RedCard.standardize
+#print RedCard.limitingRaw
+#print RedCard.initialCoef
+#print RedCard.contactCoef
+#print RedCard.prefixMoment
+#print RedCard.independentCut
+#print RedCard.atOrder
+#check RedCard.balanced_raw
+#check RedCard.biased_raw_bound
+#check RedCard.voepel_balanced
+#check RedCard.voepel_3_1
+#print axioms RedCard.stopped_conserved
+#print axioms RedCard.moment_gap
+#print axioms RedCard.conserved_diag
+#print axioms RedCard.balanced_raw
+#print axioms RedCard.std_limit
+#print axioms RedCard.voepel_balanced
+#print axioms RedCard.conserved_bias
+#print axioms RedCard.conserved_tail
+#print axioms RedCard.cut_tendsto
+#print axioms RedCard.order_cut_gap
+#print axioms RedCard.biased_raw_bound
+#print axioms RedCard.surplus_variance
+#print axioms RedCard.stdPayoff_eq
+#print axioms RedCard.surplus_std_limit
+#print axioms RedCard.voepel_3_1
+#check RedCard.majority_variance
+#check RedCard.balanced_skewness
+#print axioms RedCard.majority_variance
+#print axioms RedCard.balanced_skewness

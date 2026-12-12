@@ -139,7 +139,7 @@ private theorem children_strip (r b : ℕ) (h : (b : ℝ) - r < V (r + 1) (b + 1
       show (r : ℝ) + 1 + b = r + b + 1 by ring]
   constructor <;> linarith
 
-private theorem stopped_compare (m : ℕ) (q p C l : ℝ) (g j k u : ℕ → ℕ → ℝ)
+theorem stopped_compare (m : ℕ) (q p C l : ℝ) (g j k u : ℕ → ℕ → ℝ)
     (h : ∀ r b : ℕ, r + b ≤ m + m → r ≤ b → (b : ℝ) - r ≤ 4 * √(r + b : ℝ) →
       |g r b - q * j r b| ≤ p * (C + l * k r b - u r b))
     (r b : ℕ) (ht : r + b ≤ m + m) (hx : (b : ℝ) - r ≤ 4 * √(r + b : ℝ)) :

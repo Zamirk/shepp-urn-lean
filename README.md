@@ -8,13 +8,32 @@
 
 A player draws from a uniformly shuffled deck. A red card pays one dollar and a black card costs one dollar. The player can stop at any point, maximizes expected profit, and stops on ties.
 
-**How variable are the winnings?** With equally many cards of each colour, the variance grows linearly with the number of pairs. **What is one extra red card worth?** Its limiting value is **70.55 cents**, rounded to the nearest hundredth of a cent. We give an error bound for the variance and a correction for the value of an extra card in a finite deck.
+## Three results checked in Lean
 
-OpenAI Codex generated the mathematical arguments, Lean formalization, checks and exposition under Samir Kahvedzic’s direction. Lean verified the formal statements. This release makes no claim of priority or independent human peer review.
+| Question | Result | Formal proof |
+|---|---|---|
+| How does the shape of the payout change as the deck grows? | Every fixed standardized moment converges for each fixed ratio with at least as many red cards as black. | [Voepel 3.1](RedCard/HigherMoments.lean) |
+| How variable are the winnings? | With equal counts, variance grows by about **0.14303936 dollars squared per pair** in the leading term. | [Voepel 3.2](RedCard/Voepel.lean) |
+| What is one extra red card worth? | The gain tends to **70.55 cents**, rounded. The proof gives the first correction for a finite deck. | [Extra red card](RedCard/Main.lean) |
+
+Two [corollaries](RedCard/Consequences.lean) sharpen the picture. With equal counts, the limiting skewness lies between **0.0369 and 0.0371**. With a fixed ratio of more reds to blacks, the variance tends to a **finite positive constant**.
+
+OpenAI Codex generated the arguments, Lean proofs, checks and exposition under Samir Kahvedzic’s direction. No claim of priority or independent human peer review is made. [Prior work on the card game](ORIGINALITY.md) includes an earlier Lean proof of the leading asymptotic.
 
 ![The variance per pair and the value of one extra red card approach their respective limits as the deck grows.](figures/convergence.svg)
 
 At **1,450 pairs**, the extra red card is worth **71.20 cents**, rounded. The variance per pair is **0.143452**. Each point comes from a finite deck evaluated by exact counting. The dashed lines show the limiting values. [Download the data](figures/decks.csv)
+
+## Standardized moments
+
+[Voepel’s Problem 3.1](https://sites.math.rutgers.edu/~rzv2/Downloadables/Shepp.pdf#page=4) asks about a deck with $k_1m$ negative cards and $k_2m$ positive cards, for fixed integers $1\le k_1\le k_2$. Standardizing subtracts the mean and divides by the standard deviation. For example, the third moment after this change is skewness. The fourth is ordinary kurtosis.
+
+The theorem [voepel_3_1](RedCard/HigherMoments.lean) gives convergence at every fixed order. The proof identifies the limits in two ways.
+
+- **Equal counts.** Two recurrences give the raw moments of the winnings scaled by the square root of the deck size. [MomentLimit.lean](RedCard/MomentLimit.lean) proves their convergence. The strictly positive limiting skewness differs from the Gaussian value of zero.
+- **More reds.** Subtract the guaranteed profit from playing to the end. The moments of the remaining profit converge to limits computed from finite binomial mixtures. [CutComparison.lean](RedCard/CutComparison.lean) bounds the truncation error and [PositiveVariance.lean](RedCard/PositiveVariance.lean) proves that the limiting variance is positive.
+
+The [detailed argument](HigherMoments.md) also proposes rates of convergence for standardized moments. Those stronger estimates and the numerical table are outside the Lean theorem.
 
 ## Variance under optimal play
 
@@ -49,7 +68,7 @@ $$
 
 For $d=1$ the first correction is $c/(2\sqrt n)$ dollars. [extra_red_card](RedCard/Main.lean) proves both limits. [Uniform.lean](RedCard/Uniform.lean) bounds the common approximation error. [FixedGradient.lean](RedCard/FixedGradient.lean) controls how much that error changes between nearby decks.
 
-The leading term already appears in [earlier work](ORIGINALITY.md), including a prior Lean proof. The [variance review](Variance-review.md) explains why continuous Brownian bridge results predict the same variance constant and what the discrete proof adds.
+The [variance review](Variance-review.md) explains why continuous Brownian bridge results predict the same variance constant and what the discrete proof adds.
 
 ## Reproduce the checks
 
@@ -61,7 +80,7 @@ lake exe cache get $(sed -n 's/^import //p' SheppUrn.lean)
 lake env bash verify.sh
 ```
 
-The first run downloads several gigabytes. The script compiles the standalone proof, checks the axiom lists of 27 theorems and runs Lean’s kernel replay. The recorded [clean build](verification/clean-build.txt) and [replay](verification/kernel-replay.txt) use only `propext`, `Classical.choice` and `Quot.sound` for the audited theorems.
+The first run downloads several gigabytes. The script compiles the standalone proof, checks the axiom lists of 44 theorems and runs Lean’s kernel replay. The recorded [clean build](verification/clean-build.txt) and [replay](verification/kernel-replay.txt) use only `propext`, `Classical.choice` and `Quot.sound` for the audited theorems.
 
 For the modular version, run `lake build RedCard` and `lake env lean Audit.lean`. Compile the two versions separately. They declare the same public names. `python3 bundle.py` regenerates the standalone file, renaming a private helper in FixedProfile to avoid a clash.
 

@@ -5,7 +5,8 @@ root = Path(__file__).resolve().parent
 order = """Base Game Normal Decay Reflection Mass Stop Recurrence Trapezoid Control
 Digits Grid Gradient FixedProfile FixedGradient Shift Barrier Gap Boundary
 Comparison Uniform Offset Main Stopped VarianceGap VarianceAlgebra VarianceEstimate
-Variance Voepel""".split()
+Variance Voepel
+Conserved MomentBase MomentDiagonal MomentGap Standard MomentLimit MomentTail Cut CutSupport CutLimit CutComparison PositiveVariance HigherMoments Consequences""".split()
 files = [root / "RedCard" / (f + ".lean") for f in order]
 assert set(files) == set((root / "RedCard").glob("*.lean"))
 files.extend([root / "RedCard.lean", root / "Audit.lean"])
@@ -27,7 +28,7 @@ header = """
 /-!
 # Winnings in Shepp's urn
 
-The main theorems are RedCard.voepel_formula, RedCard.card_game and
+The main theorems are RedCard.voepel_3_1, RedCard.voepel_formula, RedCard.card_game and
 RedCard.extra_red_card. Generated from the project modules by bundle.py.
 Lean 4.33.1 with Mathlib at 0df444a360eaa60ab8c11dca51a86af692955474.
 
