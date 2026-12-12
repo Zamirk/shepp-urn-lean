@@ -1,5 +1,7 @@
 # Winnings in Shepp’s urn
 
+[![Lean verification](https://github.com/Zamirk/shepp-urn-lean/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Zamirk/shepp-urn-lean/actions/workflows/verify.yml)
+
 **Samir Kahvedzic · 12 December 2026**
 
 [Research note (PDF)](Winnings-in-Shepps-urn.pdf) · [Single-file Lean proof](SheppUrn.lean) · [Kernel replay](verification/kernel-replay.txt) · [Attribution](ATTRIBUTION.md)

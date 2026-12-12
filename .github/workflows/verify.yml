@@ -1,0 +1,54 @@
+name: Lean verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the standalone proof matches the modules
+        run: |
+          python3 bundle.py
+          git diff --exit-code -- SheppUrn.lean
+          test "$(grep -c '^#print axioms RedCard\.' Audit.lean)" -ge 27
+          grep -Fx '#print axioms RedCard.voepel_formula' Audit.lean
+          grep -Fx '#print axioms RedCard.card_game' Audit.lean
+          grep -Fx '#print axioms RedCard.extra_red_card' Audit.lean
+      - name: Install Elan and use the pinned Lean toolchain
+        run: |
+          curl -fsSL --retry 4 https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/elan.tar.gz"
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+      - name: Fetch pinned Mathlib and the required cache
+        run: |
+          lake update
+          lake exe cache get $(sed -n 's/^import //p' SheppUrn.lean)
+      - name: Build the modules and audit the theorems
+        run: |
+          lake build RedCard
+          lake env lean Audit.lean
+      - name: Verify the standalone proof, audit axioms and replay the kernel
+        run: lake env bash verify.sh
+      - name: Check the finite decks
+        run: |
+          python3 variance_check.py > "$RUNNER_TEMP/numerical.txt"
+          diff -u verification/numerical.txt "$RUNNER_TEMP/numerical.txt"
