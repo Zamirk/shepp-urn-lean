@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="488" viewBox="0 0 1120 488" role="img" aria-labelledby="title description">
+<title id="title">Two limits for winnings in Shepp’s urn</title>
+<desc id="description">With 25 to 1,450 pairs, the variance per pair approaches 0.143039 and the added value of a red card approaches 70.55 cents. The horizontal axis is logarithmic.</desc>
+<rect width="100%" height="100%" rx="16" fill="#fafcfb"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="35" y="44" text-anchor="start" font-size="27" fill="#132f41" font-weight="700">How deck size affects winnings</text>
+<path d="M703.00 36.00 L738.00 36.00" fill="none" stroke="#4d6877" stroke-width="3"/>
+<text x="749" y="42" text-anchor="start" font-size="16" fill="#4d6877" font-weight="400">Finite decks</text>
+<path d="M886.00 36.00 L925.00 36.00" fill="none" stroke="#4d6877" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="936" y="42" text-anchor="start" font-size="16" fill="#4d6877" font-weight="400">Proved limit</text>
+<path d="M35.00 66.00 L1085.00 66.00" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<path d="M559.00 91.00 L559.00 413.00" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="35" y="105" text-anchor="start" font-size="21" fill="#132f41" font-weight="700">Variance per pair ($²)</text>
+<text x="35" y="133" text-anchor="start" font-size="17" fill="#067368" font-weight="700">Limit  0.143039</text>
+<text x="508" y="133" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">1,450 pairs   0.143452</text>
+<text x="98" y="360" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">0.143</text>
+<path d="M110.00 354.72 L508.00 354.72" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="98" y="313" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">0.145</text>
+<path d="M110.00 308.20 L508.00 308.20" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="98" y="267" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">0.147</text>
+<path d="M110.00 261.67 L508.00 261.67" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="98" y="220" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">0.149</text>
+<path d="M110.00 215.15 L508.00 215.15" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="98" y="174" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">0.151</text>
+<path d="M110.00 168.63 L508.00 168.63" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<path d="M110.00 371.00 L110.00 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="110" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">25</text>
+<path d="M177.94 371.00 L177.94 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="178" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">50</text>
+<path d="M245.88 371.00 L245.88 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="246" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">100</text>
+<path d="M313.82 371.00 L313.82 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="314" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">200</text>
+<path d="M381.77 371.00 L381.77 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="382" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">400</text>
+<path d="M449.71 371.00 L449.71 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="450" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">800</text>
+<path d="M508.00 371.00 L508.00 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="508" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">1,450</text>
+<path d="M110.00 371.00 L508.00 371.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<path d="M110.00 353.80 L508.00 353.80" fill="none" stroke="#067368" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="110.00,215.77 113.84,195.68 117.54,180.89 124.55,174.83 127.87,183.69 134.20,221.76 140.14,224.67 145.74,208.11 151.04,198.47 156.07,203.35 160.85,223.18 167.61,250.31 171.88,246.79 177.94,240.52 183.65,248.74 189.05,262.22 194.17,256.67 199.03,249.01 205.15,252.28 209.51,266.17 215.04,271.85 220.26,268.90 226.43,275.19 231.10,281.89 236.64,278.31 242.90,278.52 245.88,283.53 247.82,285.60 253.43,283.93 258.73,283.53 263.75,290.83 269.31,292.09 274.57,293.20 280.25,299.86 285.63,299.98 291.34,303.92 296.73,305.66 301.85,306.02 307.24,310.03 312.84,310.25 313.82,310.62 318.14,313.60 323.61,313.97 329.21,316.86 334.51,317.93 339.92,320.51 345.39,321.60 350.92,323.78 356.15,324.19 361.71,325.99 366.98,326.67 372.52,327.77 378.02,328.93 381.77,329.40 383.23,329.58 388.85,330.88 394.18,331.77 399.64,332.24 405.00,332.96 410.45,333.78 415.79,334.52 421.35,335.15 426.76,335.97 432.18,336.79 437.59,337.46 442.99,338.05 448.35,338.72 449.71,338.94 453.79,339.46 459.27,340.17 464.68,340.71 470.10,341.26 471.58,341.43 475.52,341.78 480.92,342.27 486.30,342.68 491.71,343.07 497.15,343.45 502.58,343.84 508.00,344.21" stroke="#067368" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="110.00" cy="215.77" r="4.6" fill="#067368" stroke="white" stroke-width="1.5"/>
+<circle cx="177.94" cy="240.52" r="4.6" fill="#067368" stroke="white" stroke-width="1.5"/>
+<circle cx="245.88" cy="283.53" r="4.6" fill="#067368" stroke="white" stroke-width="1.5"/>
+<circle cx="313.82" cy="310.62" r="4.6" fill="#067368" stroke="white" stroke-width="1.5"/>
+<circle cx="381.77" cy="329.40" r="4.6" fill="#067368" stroke="white" stroke-width="1.5"/>
+<circle cx="449.71" cy="338.94" r="4.6" fill="#067368" stroke="white" stroke-width="1.5"/>
+<circle cx="508.00" cy="344.21" r="4.6" fill="#067368" stroke="white" stroke-width="1.5"/>
+<text x="590" y="105" text-anchor="start" font-size="21" fill="#132f41" font-weight="700">Gain from one extra red card</text>
+<text x="590" y="133" text-anchor="start" font-size="17" fill="#b74734" font-weight="700">Limit  70.55¢</text>
+<text x="1063" y="133" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">1,450 pairs   71.20¢</text>
+<text x="653" y="342" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">71¢</text>
+<path d="M665.00 337.10 L1063.00 337.10" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="653" y="300" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">72¢</text>
+<path d="M665.00 294.72 L1063.00 294.72" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="653" y="257" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">73¢</text>
+<path d="M665.00 252.35 L1063.00 252.35" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="653" y="215" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">74¢</text>
+<path d="M665.00 209.97 L1063.00 209.97" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<text x="653" y="173" text-anchor="end" font-size="15" fill="#4d6877" font-weight="400">75¢</text>
+<path d="M665.00 167.59 L1063.00 167.59" fill="none" stroke="#d9e4e6" stroke-width="1"/>
+<path d="M665.00 371.00 L665.00 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="665" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">25</text>
+<path d="M732.94 371.00 L732.94 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="733" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">50</text>
+<path d="M800.88 371.00 L800.88 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="801" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">100</text>
+<path d="M868.82 371.00 L868.82 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="869" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">200</text>
+<path d="M936.77 371.00 L936.77 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="937" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">400</text>
+<path d="M1004.71 371.00 L1004.71 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="1005" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">800</text>
+<path d="M1063.00 371.00 L1063.00 376.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<text x="1063" y="397" text-anchor="middle" font-size="14" fill="#4d6877" font-weight="400">1,450</text>
+<path d="M665.00 371.00 L1063.00 371.00" fill="none" stroke="#4d6877" stroke-width="1"/>
+<path d="M665.00 356.29 L1063.00 356.29" fill="none" stroke="#b74734" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="665.00,171.85 668.84,174.87 672.54,178.08 679.55,184.43 682.87,187.29 689.20,191.96 695.14,195.56 700.74,199.40 706.04,203.48 711.07,207.36 715.85,210.68 722.61,214.55 726.88,217.17 732.94,221.27 738.65,225.07 744.05,228.11 749.17,230.87 754.03,233.76 760.15,237.46 764.51,239.79 770.04,242.55 775.26,245.38 781.43,248.70 786.10,250.91 791.64,253.56 797.90,256.70 800.88,258.09 802.82,258.94 808.43,261.41 813.73,263.86 818.75,266.02 824.31,268.32 829.57,270.57 835.25,272.82 840.63,274.93 846.34,277.16 851.73,279.13 856.85,281.05 862.24,282.94 867.84,284.90 868.82,285.25 873.14,286.70 878.61,288.50 884.21,290.32 889.51,291.98 894.92,293.64 900.39,295.28 905.92,296.89 911.15,298.38 916.71,299.92 921.98,301.35 927.52,302.80 933.02,304.22 936.77,305.16 938.23,305.52 943.85,306.89 949.18,308.16 954.64,309.43 960.00,310.64 965.45,311.84 970.79,312.99 976.35,314.15 981.76,315.25 987.18,316.33 992.59,317.38 997.99,318.40 1003.35,319.38 1004.71,319.63 1008.79,320.36 1014.27,321.32 1019.68,322.23 1025.10,323.13 1026.58,323.37 1030.52,324.01 1035.92,324.86 1041.30,325.68 1046.71,326.49 1052.15,327.28 1057.58,328.05 1063.00,328.79" stroke="#b74734" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="665.00" cy="171.85" r="4.6" fill="#b74734" stroke="white" stroke-width="1.5"/>
+<circle cx="732.94" cy="221.27" r="4.6" fill="#b74734" stroke="white" stroke-width="1.5"/>
+<circle cx="800.88" cy="258.09" r="4.6" fill="#b74734" stroke="white" stroke-width="1.5"/>
+<circle cx="868.82" cy="285.25" r="4.6" fill="#b74734" stroke="white" stroke-width="1.5"/>
+<circle cx="936.77" cy="305.16" r="4.6" fill="#b74734" stroke="white" stroke-width="1.5"/>
+<circle cx="1004.71" cy="319.63" r="4.6" fill="#b74734" stroke="white" stroke-width="1.5"/>
+<circle cx="1063.00" cy="328.79" r="4.6" fill="#b74734" stroke="white" stroke-width="1.5"/>
+<text x="560" y="442" text-anchor="middle" font-size="17" fill="#132f41" font-weight="700">Starting pairs of red and black cards  ·  logarithmic scale</text>
+<text x="560" y="469" text-anchor="middle" font-size="15" fill="#4d6877" font-weight="400">The solid lines connect exact finite-deck calculations at selected sizes.</text>
+</g></svg>

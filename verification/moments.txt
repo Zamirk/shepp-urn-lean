@@ -1,0 +1,12 @@
+Integral and harmonic identities passed through order 9 for t <= 24.
+Standardized moments of orders 3, 4, 5
+Table 1 (120, 120) 0.024085 1.547509 0.142672
+Table 1 (1450, 1450) 0.033575 1.540495 0.174673
+Table 1 (480, 1440) 1.859808 6.676403 25.322562
+Table 1 (725, 1450) 1.727688 6.314074 23.161534
+Table 1 (960, 1440) 1.680557 6.136094 21.834381
+Table 1 prints 1.648803 for the following skewness. Two counts give 1.644880.
+Table 1 (1080, 1440) 1.644880 5.914477 20.400577
+Equal counts, limit 0.036962302 1.537754650 0.187082955
+Ratio 1:3, prefix 750 1.870339740 6.750689503 25.822137961 raw tail bound 2.27e-32
+Ratio 1:2, prefix 1400 1.749750213 6.460872909 24.132685596 raw tail bound 1.48e-19

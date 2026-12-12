@@ -12,6 +12,10 @@ A player draws from a uniformly shuffled deck. A red card pays one dollar and a 
 
 OpenAI Codex generated the mathematical arguments, Lean formalization, checks and exposition under Samir Kahvedzic’s direction. Lean verified the formal statements. This release makes no claim of priority or independent human peer review.
 
+![The variance per pair and the value of one extra red card approach their respective limits as the deck grows.](figures/convergence.svg)
+
+At **1,450 pairs**, the extra red card is worth **71.20 cents**, rounded. The variance per pair is **0.143452**. Each point comes from a finite deck evaluated by exact counting. The dashed lines show the limiting values. [Download the data](figures/decks.csv)
+
 ## Variance under optimal play
 
 Let $a$ be the unique root in $(0,1)$ of $(1-a^2)\Phi(a)=a\phi(a)$, where $\Phi$ and $\phi$ are the standard normal distribution function and density. Write $\lambda=1-a^2$ and $c=\lambda\sqrt{\pi}$.
@@ -62,3 +66,13 @@ The first run downloads several gigabytes. The script compiles the standalone pr
 For the modular version, run `lake build RedCard` and `lake env lean Audit.lean`. Compile the two versions separately. They declare the same public names. `python3 bundle.py` regenerates the standalone file, renaming a private helper in FixedProfile to avoid a clash.
 
 For the numerical checks, run `python3 variance_check.py` with Python 3.8 or newer. It enumerates 250,952 colour sequences through ten pairs and uses integer arithmetic for moments through 1,450 pairs. [Recorded results](verification/numerical.txt)
+
+The [GitHub Actions workflow](.github/workflows/verify.yml) runs on pushes and pull requests. It checks that the standalone file matches the modules, builds both forms, audits the axioms, runs kernel replay and regenerates the data and figure. To reproduce the figure and the additional finite checks locally, run
+
+```bash
+python3 moments.py
+python3 forward_check.py
+python3 graphs.py
+```
+
+[Finite moment comparisons](verification/moments.txt) include a discrepancy in the printed skewness for one row of Voepel’s Table 1. Two separate calculations give 1.644880 for 1,080 negative and 1,440 positive cards. The paper prints 1.648803. This check is independent of the Lean theorems.

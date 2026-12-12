@@ -52,3 +52,10 @@ jobs:
         run: |
           python3 variance_check.py > "$RUNNER_TEMP/numerical.txt"
           diff -u verification/numerical.txt "$RUNNER_TEMP/numerical.txt"
+      - name: Reproduce moment comparisons and the graphs
+        run: |
+          python3 moments.py > "$RUNNER_TEMP/moments.txt"
+          diff -u verification/moments.txt "$RUNNER_TEMP/moments.txt"
+          python3 forward_check.py
+          python3 graphs.py
+          git diff --exit-code -- figures/
